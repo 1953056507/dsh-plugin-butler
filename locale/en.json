@@ -2,6 +2,6 @@
   "meta": {
     "title": "Plugin Butler",
     "description": "Review, enable, disable, and remove installed plugins from a dedicated Plugins-page tab, with batch cleanup.",
-    "detail": "README.md"
+    "detail": "README.en.md"
   }
 }

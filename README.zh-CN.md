@@ -1,12 +1,69 @@
 # 插件管家 · dsh-plugin-butler
 
-[English](README.md) | 简体中文
+[English](README.en.md) | 简体中文
 
 **给 DeepSeek Harness（DSH）插件页加一个真正顺手的插件管理标签：看清装了什么、按需启停、单项或批量卸载。**
 
 适配版本：**DSH 0.3.0-rc.4**（`engines.dsh`：`>=0.3.0-rc.4 <0.4.0-0`）。
 
 ![插件管家界面（隔离测试环境）](docs/butler-overview.png)
+
+## 安装教程（先看这里）
+
+GitHub 仓库：<https://github.com/1953056507/dsh-plugin-butler>
+
+### 环境要求
+
+- DeepSeek Harness Desktop **0.3.x**（已在 0.3.0-rc.4 实测）。
+- 能访问 GitHub。依赖安装和热加载由 DSH 自带的 pnpm／Node 完成，不需要单独执行 `npm install`。
+
+### 方法一：在 DSH 插件页安装（推荐）
+
+1. 打开 DeepSeek Harness，点击左侧栏的 **插件**。
+2. 点击页面右上角的 **添加插件**。
+3. 在输入框中粘贴 GitHub 仓库地址，然后点 **安装**：
+
+   ```text
+   https://github.com/1953056507/dsh-plugin-butler
+   ```
+
+4. 等待界面显示 **已安装**，再点 **立即启用**。
+5. 如果顶部还没出现新标签，按 `F5` 刷新页面。插件页顶部应出现 **已安装 | 插件管家**。
+6. 点击 **插件管家**，能看到已安装插件列表，即表示安装成功。
+
+> 安装过程中 DSH 会显示第三方插件的信任提示；本插件只读取 DSH 公开的插件元数据，并通过官方插件管理器执行启停和卸载，不发起外部网络请求。
+
+### 方法二：用 DSH CLI 安装
+
+在终端执行：
+
+```powershell
+dsh plugin --profile desktop add "https://github.com/1953056507/dsh-plugin-butler"
+```
+
+如果提示找不到 `dsh` 命令，在 Windows 上可直接调用 DSH 安装目录里的 CLI：
+
+```powershell
+& "<DSH安装目录>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "https://github.com/1953056507/dsh-plugin-butler"
+```
+
+例如安装目录是 `D:\Program Files\DeepSeek Harness` 时，把 `<DSH安装目录>` 换成该路径即可。安装完成后重启 DSH，或在支持热重载的 profile 中等待其生效；然后在 **插件 → 已安装** 里确认「插件管家」处于启用状态。
+
+### 验证安装成功
+
+- 侧栏 **插件** 页面顶部出现 **已安装 | 插件管家** 两个标签。
+- 点击 **插件管家**，能看到当前 profile 安装的插件、版本、启用状态、搜索框与「删除/启用/停用」按钮。
+- 列表底部是「插件管家」自己，其停用和删除按钮为灰色不可用，这是自保护。
+
+### 停用与卸载
+
+- **停用**：官方 **插件 → 已安装** 页面关闭「插件管家」开关，或在管家列表中停用其他插件。
+- **卸载插件管家**：官方 **插件 → 已安装 → 插件管家** 详情页点卸载。管家不能从自己的标签页里删除自己，这是刻意保护。
+- 如果是从本地源码目录以 `link:` 安装，卸载不会删除源码目录。
+
+### 开发安装说明
+
+当前开发机使用本地 `link:` 安装，因此修改源码后刷新页面即可生效。对外分享或迁移到其他机器时，直接按上面任一方法从 GitHub 安装即可。
 
 ## 它在哪里
 
@@ -74,6 +131,7 @@ dsh-plugin-butler/
 ├─ client.js           Browser 半：window.__ModuleLoader__.load → React 组件 + 官方 Remote
 ├─ icon.svg            插件图标
 ├─ locale/{zh,en}.json 插件列表中的标题、简介与详情文档
+├─ docs/               界面截图
 └─ README*.md          文档
 ```
 
@@ -93,24 +151,6 @@ dsh-plugin-butler/
 - 单项删除：取消不改变状态；确认后插件从列表、依赖与 bundle 选择中移除；
 - 批量删除两个临时测试插件：确认框列出两项，确认后两者均移除，最终仅剩「删除会话」与本插件；
 - 清理后删除会话插件仍正常，说明管家本身可安全保留。
-
-## 安装
-
-GitHub 仓库：<https://github.com/1953056507/dsh-plugin-butler>
-
-在 DSH 插件页点 **添加插件**，输入 GitHub 仓库地址：
-
-```text
-https://github.com/1953056507/dsh-plugin-butler
-```
-
-或在终端用 DSH CLI 安装（`dsh` 不在 PATH 时可改用安装目录的 `resources\runtime\cli\bin\dsh.cmd`）：
-
-```powershell
-dsh plugin --profile desktop add "https://github.com/1953056507/dsh-plugin-butler"
-```
-
-当前开发机使用的是本地 `link:` 安装，因此修改源码后刷新页面即可生效；对外分享或迁移到其他机器时推荐从上面的 GitHub 仓库安装。
 
 ## 已知边界
 
