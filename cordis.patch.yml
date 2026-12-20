@@ -1,0 +1,4 @@
+# Bundle patch: mount the client-side Plugin Butler tab on DSH's Plugins page.
+- insert:
+    - id: plugin-butler
+      name: dsh-plugin-butler
