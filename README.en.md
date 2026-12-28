@@ -4,7 +4,7 @@ English | [简体中文](README.md)
 
 **A dedicated management tab for the DeepSeek Harness (DSH) Plugins page: see what is installed, enable or disable it, and remove one or several plugins with a clear confirmation flow.**
 
-Tested with **DSH 0.3.0-rc.4** (`engines.dsh`: `>=0.3.0-rc.4 <0.4.0-0`).
+Version **1.1.0**, supporting **DSH 0.3.0-rc.4 and 0.4.0-rc.1** (`engines.dsh`: `>=0.3.0-rc.4 <0.5.0-0`).
 
 ![Plugin Butler in an isolated test profile](docs/butler-overview.png)
 
@@ -14,7 +14,7 @@ GitHub repository: <https://github.com/1953056507/dsh-plugin-butler>
 
 ### Requirements
 
-- DeepSeek Harness Desktop **0.3.x** (tested on 0.3.0-rc.4).
+- DeepSeek Harness Desktop **0.3.x or 0.4.x** (1.0.0 tested on 0.3.0-rc.4; 1.1.0 tested on 0.4.0-rc.1; 0.5 and later are not yet supported).
 - Access to GitHub. DSH's bundled pnpm/Node installs and hot-loads the plugin; no separate `npm install` is required.
 
 ### Option A — install from the DSH Plugins page (recommended)
@@ -28,7 +28,7 @@ GitHub repository: <https://github.com/1953056507/dsh-plugin-butler>
    ```
 
 4. Wait for **Installed**, then select **Enable now**.
-5. If the new tab does not appear yet, press `F5`. The Plugins page should now show the **Installed | Butler** tabs.
+5. If the new tab does not appear yet, press `F5`. The Plugins page should now show the **Butler** tab. DSH 0.4 labels its own tab **My plugins** (Chinese UI: **我的**); DSH 0.3 uses **Installed** (Chinese UI: **已安装**).
 6. Select **Butler** (the Chinese UI labels it **插件管家**). Seeing the installed-plugin list means installation succeeded.
 
 > DSH displays its third-party plugin trust notice during installation. This plugin reads only DSH's public plugin metadata and performs enable/disable/remove through DSH's official plugin manager; it makes no external network requests.
@@ -45,18 +45,18 @@ If `dsh` is not on `PATH`, invoke the CLI inside your DSH installation directly 
 & "<DSH_INSTALL_DIR>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "https://github.com/1953056507/dsh-plugin-butler"
 ```
 
-Restart DSH after installation, or let a hot-reload-capable profile apply it. Then confirm **Plugin Butler / 插件管家** is enabled under **Plugins → Installed**.
+Restart DSH after installation, or let a hot-reload-capable profile apply it. Then confirm **Plugin Butler / 插件管家** is enabled on the Plugins page (**My plugins** in 0.4, **Installed** in 0.3).
 
 ### Verify
 
-- The Plugins page shows **Installed | Butler / 插件管家**.
+- The Plugins page shows the **Butler / 插件管家** tab (**My plugins | Butler** in 0.4; **Installed | Butler** in 0.3).
 - The Butler tab lists installed plugins with versions, state badges, search, and enable/disable/delete controls.
 - Butler itself is at the bottom of the list with its toggle and delete controls disabled. This is intentional self-protection.
 
 ### Disable and uninstall
 
-- **Disable**: use the official **Plugins → Installed** switch for Butler itself, or disable other plugins from the Butler list.
-- **Uninstall Butler**: open **Plugins → Installed → Plugin Butler** and select Uninstall on its detail page. Butler cannot remove itself from its own tab by design.
+- **Disable**: use the official **Plugins → My plugins** (0.3: **Installed**) switch for Butler itself, or disable other plugins from the Butler list.
+- **Uninstall Butler**: open **Plugins → My plugins → Plugin Butler** (0.3: **Installed**) and select Uninstall on its detail page. Butler cannot remove itself from its own tab by design.
 - A plugin installed as a local `link:` keeps its source directory after uninstalling.
 
 ### Local development installs
@@ -65,7 +65,7 @@ The development machine uses a local `link:` install so source edits are served 
 
 ## Where it lives
 
-Open **Plugins** at the top of the sidebar. The page gains two tabs: **Installed** and **Butler** (本地化名称“插件管家” in Chinese). Select **Butler** to manage the bundles installed in the current DSH profile.
+Open **Plugins** at the top of the sidebar and select **Butler** (本地化名称“插件管家” in Chinese) to manage the bundles installed in the current DSH profile. DSH 0.4 presents its own tab as **My plugins** (Chinese UI: **我的**); DSH 0.3 uses **Installed** (Chinese UI: **已安装**).
 
 The tab is contributed through DSH's official `plugins.tab` slot. Disabling or removing Plugin Butler removes this tab; other plugins are unaffected.
 
@@ -110,11 +110,26 @@ It does **not** delete sessions, workspaces, model credentials or other user dat
 
 ## Verification
 
+### 1.1.0 compatibility fix (DSH 0.4.0-rc.1)
+
+DSH 0.4 strictly enforces `engines.dsh`. Version 1.0.0 declared `>=0.3.0-rc.4 <0.4.0-0`, so 0.4.0-rc.1 refused to load it and showed an incompatible-plugin warning. Checking the 0.4 runtime confirmed that the `plugins.tab` slot, `ctx.slots.inject`, `ctx.locale`, the three `ctx.remote.pluginManager` methods used here, and the `plugin-manager/changed` event all remain compatible. Version 1.1.0 widens `engines.dsh` to `>=0.3.0-rc.4 <0.5.0-0` and updates the version metadata. It does not use a version exemption or bypass the plugin manager's compatibility check.
+
+Real-browser end-to-end checks against an isolated DSH **0.4.0-rc.1** Web profile (separate `DSH_HOME`, no real user data) verified:
+
+- `dsh plugin add` rejected 1.0.0 at install time for its `engines.dsh`; the updated 1.1.0 loaded, showed the **插件管家** tab, and produced zero console/page errors.
+- The list showed three disposable test plugins plus Butler itself with correct versions and counts; search and filters worked; Butler's own toggle, delete and checkbox controls were disabled.
+- Disabling fixture A changed it to **已停用**, kept the profile dependency and removed the bundle selection; the Disabled filter showed it; enabling it again restored both.
+- Single deletion: Cancel left the manifest and row untouched. Confirm removed fixture A from the list, profile dependencies and bundle selections while keeping its source directory.
+- Batch deletion: selecting fixtures B and C opened a confirmation listing both; confirming removed both and left only Butler, with their source directories kept.
+- After a page reload the state persisted, Butler remained usable, and console/page errors stayed at zero.
+
+### 1.0.0 baseline (DSH 0.3.0-rc.4)
+
 Real-browser end-to-end checks against an isolated DSH 0.3.0-rc.4 Web profile verified loading, search, filters, disable/enable persistence, cancel, single deletion, batch deletion, self-protection, and zero console/page errors. Only disposable test fixtures were removed.
 
 ## Limits
 
-- Requires DSH 0.3.x's official plugin manager and `plugins.tab` slot.
+- Requires the official plugin manager and `plugins.tab` slot shipped by DSH 0.3.0-rc.4+ in the 0.3 and 0.4 lines. 0.2.x lacks this slot contract; 0.5 and later are untested and excluded by `engines.dsh`.
 - Manages bundles of the current profile only; installation remains in the official Installed → Add plugin flow.
 - Keeps local link source folders and respects DSH's compatibility and management-required protections.
 

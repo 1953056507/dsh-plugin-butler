@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-butler",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "插件管家：在 DSH 插件页集中查看、启停和删除已安装插件。",
   "type": "module",
   "main": "index.js",
@@ -33,7 +33,7 @@
   ],
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
+    "dsh": ">=0.3.0-rc.4 <0.5.0-0"
   },
   "dsh": {
     "bundle": {
