@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-butler",
-  "version": "1.1.0",
-  "description": "插件管家：在 DSH 插件页集中查看、启停和删除已安装插件。",
+  "version": "1.2.0",
+  "description": "插件管家：在 DSH 插件页集中查看、启停、备份、恢复和删除已安装插件。",
   "type": "module",
   "main": "index.js",
   "icon": "./icon.svg",
@@ -23,6 +23,7 @@
   },
   "files": [
     "index.js",
+    "backup.js",
     "client.js",
     "cordis.patch.yml",
     "icon.svg",

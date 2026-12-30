@@ -2,9 +2,9 @@
 
 [English](README.en.md) | 简体中文
 
-**给 DeepSeek Harness（DSH）插件页加一个真正顺手的插件管理标签：看清装了什么、按需启停、单项或批量卸载。**
+**给 DeepSeek Harness（DSH）插件页加一个真正顺手的插件管理标签：看清装了什么、按需启停、备份与恢复、单项或批量卸载。**
 
-当前版本 **1.1.0**，适配 **DSH 0.3.0-rc.4 / 0.4.0-rc.1**（`engines.dsh`：`>=0.3.0-rc.4 <0.5.0-0`）。
+当前版本 **1.2.0**，适配 **DSH 0.3.0-rc.4 / 0.4.0-rc.1**（`engines.dsh`：`>=0.3.0-rc.4 <0.5.0-0`）；1.2.0 的备份/恢复功能已在 **DSH 0.4.0-rc.1** 实测。
 
 ![插件管家界面（隔离测试环境）](docs/butler-overview.png)
 
@@ -14,7 +14,7 @@ GitHub 仓库：<https://github.com/1953056507/dsh-plugin-butler>
 
 ### 环境要求
 
-- DeepSeek Harness Desktop **0.3.x / 0.4.x**（1.0.0 已在 0.3.0-rc.4 实测；1.1.0 已在 0.4.0-rc.1 实测；0.5 及以上暂未支持）。
+- DeepSeek Harness Desktop **0.3.x / 0.4.x**（列表/启停/删除 1.0.0 已在 0.3.0-rc.4 实测；1.2.0 的列表、备份/恢复与启停/删除已在 0.4.0-rc.1 实测；0.5 及以上暂未支持）。
 - 能访问 GitHub。依赖安装和热加载由 DSH 自带的 pnpm／Node 完成，不需要单独执行 `npm install`。
 
 ### 方法一：在 DSH 插件页安装（推荐）
@@ -31,7 +31,7 @@ GitHub 仓库：<https://github.com/1953056507/dsh-plugin-butler>
 5. 如果顶部还没出现新标签，按 `F5` 刷新页面。插件页顶部应出现 **插件管家** 标签（DSH 0.4 的内置标签为 **我的**，0.3 为 **已安装**）。
 6. 点击 **插件管家**，能看到已安装插件列表，即表示安装成功。
 
-> 安装过程中 DSH 会显示第三方插件的信任提示；本插件只读取 DSH 公开的插件元数据，并通过官方插件管理器执行启停和卸载，不发起外部网络请求。
+> 安装过程中 DSH 会显示第三方插件的信任提示；本插件只读取 DSH 公开的插件元数据，并通过官方插件管理器执行启停、卸载和恢复。列表与本地备份操作本身不联网；恢复时若被恢复插件的外部依赖不在本机 pnpm 缓存中，官方插件管理器可能按 pnpm 规则访问软件源。
 
 ### 方法二：用 DSH CLI 安装
 
@@ -52,7 +52,7 @@ dsh plugin --profile desktop add "https://github.com/1953056507/dsh-plugin-butle
 ### 验证安装成功
 
 - 侧栏 **插件** 页面顶部出现 **插件管家** 标签；DSH 0.4 显示为 **我的 | 插件管家**，0.3 显示为 **已安装 | 插件管家**。
-- 点击 **插件管家**，能看到当前 profile 安装的插件、版本、启用状态、搜索框与「删除/启用/停用」按钮。
+- 点击 **插件管家**，能看到当前 profile 安装的插件、版本、启用状态、搜索框与「备份/删除/启用/停用」按钮，以及底部的「插件备份」区域。
 - 列表底部是「插件管家」自己，其停用和删除按钮为灰色不可用，这是自保护。
 
 ### 停用与卸载
@@ -82,7 +82,24 @@ dsh plugin --profile desktop add "https://github.com/1953056507/dsh-plugin-butle
 | 启用 / 停用 | 调用官方 `pluginManager.setBundleEnabled`，把变更写回当前 profile；会提示是否需要重启或被更高优先级覆盖 |
 | 单项删除 | 点某行的 **删除** → 弹出确认对话框，列出将要卸载的插件 → 确认后调用官方 `pluginManager.removeBundle` |
 | 批量删除 | 勾选多个可删除插件，或全选当前筛选结果中的可删除项 → **删除所选 (N)** → 一次确认后按顺序卸载，并汇总成功／失败原因 |
-| 保护 | 不能在这里停用或删除插件管家自己；DSH 内建、安装包自带或非当前 profile 依赖的插件禁用删除按钮并说明原因 |
+| 备份单个插件 | 点插件行的 **备份**，把已安装的程序包、版本与当前启用/停用状态保存到本机 |
+| 备份全部 | 工具栏 **备份全部 (N)** 逐个备份所有可备份的第三方插件（不含插件管家自身、DSH 内建/官方内置插件） |
+| 恢复 | 备份列表每项有 **恢复**：插件已删除时从本机备份重新安装；同版本已安装时只同步保存的启用状态；同版本且状态一致时按钮禁用；当前是其他版本时拒绝覆盖并提示先删除当前版本 |
+| 删除备份 | 只删除对应备份目录，不影响已经安装的插件和它的配置 |
+| 保护 | 不能在这里停用、备份或删除插件管家自己；DSH 内建、安装包自带或非当前 profile 依赖的插件禁用相应按钮并说明原因 |
+
+## 插件备份与恢复（1.2.0）
+
+插件管家在「插件备份」区域提供本机插件快照：
+
+- **备份目录**：`DSH_HOME/plugin-butler-backups/<备份ID>/`，每个备份包含 `backup.json`（包名、版本、保存时的启用状态、创建时间、大小等）与 `package/`（安装后的插件程序包文件）。不会上传到网络。
+- **备份内容**：已安装第三方插件自己的程序包文件、版本与启用/停用状态；复制时排除 `.git`、`node_modules` 与 `.DS_Store`。不包含会话、工作区、模型凭据、profile 配置（`cordis.patch.yml`）、插件运行数据或外部依赖的 `node_modules`。
+- **备份范围**：只备份当前 profile 中 `installed: true` 的外部插件；`dsh-plugin-butler` 自身与 `@deepseek-ai/dsh-*` 内建/官方内置插件不能在这里备份（自身请保留安装源码或 GitHub 仓库）。
+- **状态提示**：每份备份显示保存的版本、启用状态、时间、大小，以及当前是「当前已安装」「当前未安装」还是「当前已安装其他版本」。若当前版本和启用状态与备份一致，「恢复」禁用。
+- **恢复已删除插件**：Host 将备份的 `package/` 打包到当前 profile 的 `.plugin-butler-restored/<摘要>.tgz`，再调用 DSH 官方 `pluginManager.installBundle(<tgz>, { enabled: 备份时的状态, expected: { name, version } })`。恢复由 DSH 做兼容性、pnpm、锁与热重载；备份时是停用的插件会以 `enabled: false` 安装。之后即使删除备份记录，已恢复插件依赖的归档仍在 profile 内，不受影响。
+- **恢复已安装的同版本插件**：不覆盖现有程序文件，只调用官方 `setBundleEnabled` 把启用/停用状态同步为备份保存的状态。同版本同状态直接返回无需改动。
+- **版本冲突保护**：同名插件当前装的是另一个版本时返回 `VERSION_CONFLICT`，不会先卸载或覆盖；请先在插件列表删除当前版本，再恢复旧备份。恢复不会删除后来新增的其他插件。
+- **备份格式校验与清理**：备份 ID 只接受字母数字与连字符；恢复前检查备份元数据、`package/package.json` 的包名/版本与归档文件；备份删除需确认。清理 `.git`/`node_modules` 后，被恢复包自身的外部依赖可能依赖本机 pnpm 缓存或软件源。
 
 ## 删除到底做了什么
 
@@ -107,6 +124,7 @@ dsh plugin --profile desktop add "https://github.com/1953056507/dsh-plugin-butle
 2. 点 **插件管家**；
 3. 找到目标插件：
    - 暂时不用：点 **停用**，需要时再点 **启用**；
+   - 先留后路：点 **备份**，或工具栏 **备份全部 (N)**；需要时到下方「插件备份」点 **恢复**；
    - 不再需要：点 **删除**，在对话框里核对包名后点 **确认删除**；
    - 清理多个：勾选多个复选框 → **删除所选 (N)** → **确认删除所选**。
 4. 若底部提示“更改已保存，需要重启 DSH 后生效”，重启后生效；否则热重载已完成。
@@ -118,7 +136,8 @@ dsh plugin --profile desktop add "https://github.com/1953056507/dsh-plugin-butle
 - **受保护插件只读**：不满足 `removable` 的插件与自身在删除前均被界面拦截；Host 官方管理器仍会再做一次权限和兼容检查。
 - **串行操作**：操作进行期间其他启停／删除按钮禁用，避免并发改写 profile。
 - **错误透明**：区分读取失败、远程拒绝、卸载失败与部分成功；批量删除即使部分失败也会逐项汇报。
-- **隐私**：只显示插件元数据，不读取模型凭据、会话内容或插件业务数据，不发起任何外部网络请求。
+- **备份安全**：Host 端只新增 4 个受 DSH Web 默认认证保护的同源接口；请求体上限 16 KB；插件名只从当前官方 `listBundles` 列表选取，不按任意文件路径读取；备份/恢复/删除串行执行，同时只允许一个操作；不备份自身、内建插件、模型凭据、会话或插件配置；恢复通过官方插件管理器并校验包名与版本。
+- **隐私**：界面只显示插件元数据；备份复制只发生在插件安装目录与本机 `plugin-butler-backups` 之间，不读取模型凭据或会话内容，备份不会上传。
 
 ## 技术实现
 
@@ -126,8 +145,9 @@ dsh plugin --profile desktop add "https://github.com/1953056507/dsh-plugin-butle
 dsh-plugin-butler/
 ├─ package.json        dsh.bundle.patch + dsh.client（platform: web）
 ├─ cordis.patch.yml    插入 id: plugin-butler，name: dsh-plugin-butler
-├─ index.js            Host 半：极薄的占位入口（不注册额外工具／权限）
-├─ client.js           Browser 半：window.__ModuleLoader__.load → React 组件 + 官方 Remote
+├─ index.js            Host 入口：注入 webServer/pluginManager/profileContext，注册备份路由
+├─ backup.js           Host 备份：本地快照、清单校验、归档与官方 pluginManager 恢复
+├─ client.js           Browser 半：window.__ModuleLoader__.load → React 组件 + 官方 Remote + 备份接口
 ├─ icon.svg            插件图标
 ├─ locale/{zh,en}.json 插件列表中的标题、简介与详情文档
 ├─ docs/               界面截图
@@ -137,10 +157,22 @@ dsh-plugin-butler/
 - 客户端注入：`slots`, `locale`, `remote`, `remote.pluginManager`。
 - 槽位：`plugins.tab`（`id: plugin-butler`, `order: 40`），由 `@deepseek-ai/dsh-client-ui-plugin-manager` 提供。
 - Remote：`listBundles({})`、`setBundleEnabled(name, enabled)`、`removeBundle(name)`；事件：`plugin-manager/changed`。
+- 备份同源接口（走 DSH Web 默认认证）：`GET /plugin-butler/backups`、`POST /plugin-butler/backups/create {name}`、`POST /plugin-butler/backups/restore {id}`、`POST /plugin-butler/backups/delete {id}`。
+- Host 恢复使用 `ctx.pluginManager.installBundle(tgz, {enabled, expected})` / `setBundleEnabled`，不手改 profile `package.json`；恢复归档固定在当前 profile 的 `.plugin-butler-restored/`。
 - 不依赖 `@deepseek-ai/*` 的运行时 import；只用 bundle 浏览器端提供的共享 `react`。
 - 列表只保留当前 profile 实际安装的外部插件（`installed: true` 或 `availability: "profile"`），并隐藏 `@deepseek-ai/dsh-*` 这类 DSH 核心基础设施与安装包内置的可选插件；官方插件仍由官方「已安装／实验性插件」界面管理。
 
 ## 已验证
+
+### 1.2.0 插件备份（DSH 0.4.0-rc.1，隔离环境）
+
+- 初始空状态显示「插件备份 (0)」与引导；3 个临时第三方夹具可备份，插件管家自身的备份按钮禁用，直接请求备份自身返回 `400 NOT_BACKUPABLE`。
+- 停用夹具 A 后点「备份全部 (3)」：产生 3 份独立快照，A 记录 `enabled: false`，B/C 为 `true`；每份均包含 `backup.json` 与 `package/package.json`、`index.js`、`cordis.patch.yml`，不含 `.git`/`node_modules`，无临时目录残留。单行「备份」B 再产生一份独立快照。
+- 已安装同版本同状态时「恢复」禁用；把 B 停用后「恢复」启用：返回 `state-restored`（`application: applied`），B 恢复为已启用并在 profile bundle 中选择，界面实时更新。
+- 通过真实界面删除 C（原本启用）后从备份恢复：返回 `restored`，profile 依赖变为 `.plugin-butler-restored/…tgz`，C 重新出现且已启用，原夹具源码目录仍在；同法删除停用的 A 后恢复，A 以 `enabled: false` 安装回列表，备份记录为「当前已安装」。
+- 删除备份取消不改磁盘；确认后仅对应备份目录与列表项消失，已安装插件不受影响。刷新页面并重启同一隔离 `DSH_HOME` 后，A 仍停用、B/C 仍启用、3 条备份记录仍在，浏览器 console/page error 为 0。
+- API 边界：`GET create` 返回 405；不存在备份恢复返回 404 `BACKUP_NOT_FOUND`；非法 `id`（含路径遍历）返回 400 `BAD_BACKUP_ID`；版本冲突返回 409 `VERSION_CONFLICT`。
+- **真实包演练**：在隔离 profile 安装真实 `dsh-purge-community@1.9.8`（约 6.0 MB，包含 client、lib、docs、skills 等）→ 通过界面备份得到 6,260,090 字节副本 → 用官方管家删除该插件 → 从备份恢复返回 `restored / applied`，版本 1.9.8、已启用，依赖指向 profile 内 `.plugin-butler-restored` 归档。
 
 ### 1.1.0 兼容性修复（DSH 0.4.0-rc.1）
 
@@ -169,9 +201,10 @@ DSH 0.4 的插件管理器会严格校验 `engines.dsh`。1.0.0 声明的是 `>=
 ## 已知边界
 
 - 依赖 DSH **0.3.0-rc.4 及以上（0.3 / 0.4 系列）** 自带的官方插件管理器与 `plugins.tab` 槽位；0.2.x 没有该槽位契约，不适用；0.5 及以后尚未验证，已在 `engines.dsh` 中排除。
-- 仅管理**当前 profile** 的 bundle；不跨 profile、不管理模型账号、不提供远程插件市场或安装功能（安装用官方「已安装 → 添加插件」）。
+- 仅管理**当前 profile** 的 bundle；不跨 profile、不管理模型账号、不提供远程插件市场或安装功能（安装用官方「已安装 → 添加插件」）。备份列表只覆盖当前 profile 的第三方插件包，不备份会话、模型凭据或 profile/插件配置。
 - 不删除本地 link 源码，也不绕过 DSH 的兼容性检查或插件管理自身保护。
 - 若其他窗口／CLI 在 DSH 之外改写 profile，页面需等下一次变更事件或手动「刷新」才会更新。
+- 备份快照保存在本机磁盘，不是云同步；磁盘空间由用户管理，不自动轮换/压缩旧备份，需要时用「删除备份」清理。恢复同名不同版本不会覆盖；恢复后的插件是 profile 内独立归档安装，不再跟随原本地源码修改。1.2.0 备份功能只在 0.4.0-rc.1 实测，0.3 仅继承旧版管理功能。
 
 ## 许可
 

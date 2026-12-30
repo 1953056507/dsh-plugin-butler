@@ -21,7 +21,7 @@ window.__ModuleLoader__.load({
       zh: {
         tabLabel: "插件管家",
         heading: "插件管家",
-        subtitle: "集中查看、启停和删除当前 DSH 配置中已安装的插件。更改会立即写入当前 profile，并对此 profile 的所有会话生效。",
+        subtitle: "集中查看、启停、备份、恢复和删除当前 DSH 配置中已安装的插件。更改会立即写入当前 profile，并对此 profile 的所有会话生效。",
         refresh: "刷新",
         refreshing: "读取中…",
         searchPlaceholder: "按名称、包名或说明搜索插件",
@@ -87,12 +87,65 @@ window.__ModuleLoader__.load({
         errManagementRequired: "这是插件管理自身依赖的组件，不能删除。",
         errUnaddressable: "这个配置项没有可持久化修改的唯一位置，无法在这里删除。",
         requestFailed: "请求失败，请检查 DSH 是否仍在运行。",
-        footerNote: "删除由 DSH 官方插件管理器执行：会卸载依赖并应用配置变更，不会手动删除本地插件源码。",
+        footerNote: "删除与恢复由 DSH 官方插件管理器执行：会卸载或安装依赖并应用配置变更，不会手动删除本地插件源码。",
+        backup: "备份",
+        backupAll: "备份全部",
+        backupBusy: "备份中…",
+        backupsTitle: "插件备份",
+        backupsSubtitle: "把已安装插件的程序包、版本与启用状态保存到本机。误删后可从备份恢复；不包含会话或模型凭据。",
+        backupsRefresh: "刷新备份",
+        backupsLoading: "正在读取备份…",
+        backupsLoadFailed: "读取备份失败",
+        backupsEmpty: "还没有插件备份。",
+        backupsEmptyHint: "点插件行的「备份」，或点「备份全部」创建第一份备份。",
+        backupNoPlugins: "当前没有可备份的已安装第三方插件。",
+        backupsLocation: "备份只保存在本机 DSH_HOME/plugin-butler-backups，不会上传网络。",
+        backupSuccessPrefix: "已备份：",
+        backupsPartialFailed: "部分插件未能备份",
+        backupFailedPrefix: "备份失败：",
+        backupStateInstalled: "当前已安装",
+        backupStateMissing: "当前未安装",
+        backupStateConflict: "当前已安装其他版本",
+        backupAlreadyCurrent: "当前已安装相同版本，且启用状态一致。",
+        backupConflictHint: "请先在插件列表中删除当前已安装的版本，再恢复这份备份。",
+        backupSelfHint: "插件管家不备份自身；请直接保留它的安装源码或 GitHub 仓库。",
+        restore: "恢复",
+        restoring: "恢复中…",
+        restoreTitle: "从备份恢复插件？",
+        restoreIntro: "将使用 DSH 官方插件管理器恢复：",
+        restoreNotice: "不会删除后来新增的其他插件；如果当前已安装同名但不同版本，为安全起见不会覆盖。相同版本则按备份同步启用状态。",
+        restoreConfirm: "确认恢复",
+        restoreSuccessPrefix: "已从备份恢复：",
+        restoreStateSuccessPrefix: "已从备份同步启用状态：",
+        restoreAlready: "插件已安装且状态一致，无需改动：",
+        restoreFailedPrefix: "恢复失败：",
+        deleteBackup: "删除备份",
+        deleteBackupBusy: "删除中…",
+        deleteBackupTitle: "删除这份备份？",
+        deleteBackupNotice: "只会删除本机的备份文件；已经安装的插件和它的配置不会受影响。",
+        deleteBackupConfirm: "确认删除备份",
+        deleteBackupSuccess: "已删除备份：",
+        deleteBackupFailedPrefix: "删除备份失败：",
+        backupErrBusy: "另一个备份操作正在进行，请稍后再试。",
+        backupErrPluginNotFound: "插件已不在当前 profile 的已安装列表中。",
+        backupErrNotBackupable: "这个插件受保护，或不是当前 profile 安装的第三方插件，不能备份。",
+        backupErrSourceMissing: "找不到已安装插件的程序文件，无法备份。",
+        backupErrSourceInvalid: "已安装插件的 package.json 不完整，或与插件列表不一致。",
+        backupErrNotFound: "备份不存在，可能已被删除。",
+        backupErrIncomplete: "备份文件不完整或已损坏，无法恢复。",
+        backupErrArchive: "无法打包备份文件，恢复未开始。",
+        backupErrRestore: "DSH 插件管理器未能安装这份备份。",
+        backupErrIncompatible: "该插件与当前 DSH 版本不兼容。",
+        backupErrCreate: "复制插件文件失败，请检查磁盘空间和权限。",
+        backupErrDelete: "删除备份目录失败，请检查文件是否被占用。",
+        backupErrList: "读取备份目录失败。",
+        backupErrNetwork: "无法连接插件备份服务，请确认 DSH 仍在运行。",
+        backupErrGeneric: "操作失败，请稍后重试。",
       },
       en: {
         tabLabel: "Butler",
         heading: "Plugin Butler",
-        subtitle: "Review, enable, disable, and remove plugins installed in this DSH profile. Changes are saved to the profile and apply to all of its sessions.",
+        subtitle: "Review, enable, disable, back up, restore, and remove plugins installed in this DSH profile. Changes are saved to the profile and apply to all of its sessions.",
         refresh: "Refresh",
         refreshing: "Loading…",
         searchPlaceholder: "Search by title, package name, or description",
@@ -158,7 +211,60 @@ window.__ModuleLoader__.load({
         errManagementRequired: "This component is required by plugin management and cannot be removed.",
         errUnaddressable: "This entry has no unique persistent target, so it cannot be removed here.",
         requestFailed: "The request failed. Check that DSH is still running.",
-        footerNote: "Removal uses DSH's official plugin manager: it uninstalls the dependency and applies profile changes, without deleting local plugin source folders.",
+        footerNote: "Removal and restore use DSH's official plugin manager: it uninstalls or installs the dependency and applies profile changes, without deleting local plugin source folders.",
+        backup: "Back up",
+        backupAll: "Back up all",
+        backupBusy: "Backing up…",
+        backupsTitle: "Plugin backups",
+        backupsSubtitle: "Save installed plugin packages, versions and enabled state on this machine so deleted plugins can be restored. Sessions and model credentials are not included.",
+        backupsRefresh: "Refresh backups",
+        backupsLoading: "Reading backups…",
+        backupsLoadFailed: "Could not read backups",
+        backupsEmpty: "No plugin backups yet.",
+        backupsEmptyHint: "Use Back up on a plugin row, or Back up all, to create your first backup.",
+        backupNoPlugins: "There are no installed third-party plugins to back up.",
+        backupsLocation: "Backups stay on this machine in DSH_HOME/plugin-butler-backups and are never uploaded.",
+        backupSuccessPrefix: "Backed up: ",
+        backupsPartialFailed: "Some plugins were not backed up",
+        backupFailedPrefix: "Backup failed: ",
+        backupStateInstalled: "Currently installed",
+        backupStateMissing: "Not installed",
+        backupStateConflict: "Another version installed",
+        backupAlreadyCurrent: "The same version is already installed with the same enabled state.",
+        backupConflictHint: "Delete the currently installed version from the plugin list first, then restore this backup.",
+        backupSelfHint: "Plugin Butler does not back up itself; keep its installation source or GitHub repository instead.",
+        restore: "Restore",
+        restoring: "Restoring…",
+        restoreTitle: "Restore plugin from backup?",
+        restoreIntro: "DSH's official plugin manager will restore:",
+        restoreNotice: "Plugins added later are not removed. A different installed version of the same plugin is not overwritten for safety. For an installed matching version, its enabled state is synchronized from the backup.",
+        restoreConfirm: "Restore plugin",
+        restoreSuccessPrefix: "Restored from backup: ",
+        restoreStateSuccessPrefix: "Restored saved enabled state: ",
+        restoreAlready: "Already installed with the same state: ",
+        restoreFailedPrefix: "Restore failed: ",
+        deleteBackup: "Delete backup",
+        deleteBackupBusy: "Deleting…",
+        deleteBackupTitle: "Delete this backup?",
+        deleteBackupNotice: "Only the local backup files are removed. Installed plugins and their configuration are not affected.",
+        deleteBackupConfirm: "Delete backup",
+        deleteBackupSuccess: "Backup deleted: ",
+        deleteBackupFailedPrefix: "Could not delete backup: ",
+        backupErrBusy: "Another backup operation is already running. Try again shortly.",
+        backupErrPluginNotFound: "The plugin is no longer in this profile's installed list.",
+        backupErrNotBackupable: "This plugin is protected or is not a third-party plugin installed in this profile, so it cannot be backed up.",
+        backupErrSourceMissing: "The installed plugin files could not be found.",
+        backupErrSourceInvalid: "The installed plugin's package.json is incomplete or no longer matches the plugin list.",
+        backupErrNotFound: "The backup does not exist; it may already have been deleted.",
+        backupErrIncomplete: "The backup files are missing or damaged and cannot be restored.",
+        backupErrArchive: "The backup could not be packaged for restore; nothing was installed.",
+        backupErrRestore: "DSH's plugin manager could not install this backup.",
+        backupErrIncompatible: "This plugin is incompatible with the current DSH version.",
+        backupErrCreate: "The plugin files could not be copied. Check free disk space and permissions.",
+        backupErrDelete: "The backup directory could not be removed. Check whether a file is in use.",
+        backupErrList: "The backup directory could not be read.",
+        backupErrNetwork: "Could not reach the local backup service. Check that DSH is still running.",
+        backupErrGeneric: "The operation failed. Try again.",
       },
     };
 
@@ -237,6 +343,7 @@ window.__ModuleLoader__.load({
       ".dshpb-badgeOk{color:var(--dsw-alias-state-success-primary,#16a34a);border-color:rgba(34,160,90,.3);background:rgba(34,160,90,.075);}",
       ".dshpb-badgeBad{color:var(--dsw-alias-state-error-primary,#dc2626);border-color:rgba(220,38,38,.3);background:rgba(220,38,38,.065);}",
       ".dshpb-badgeBrand{color:var(--dsw-alias-brand-primary,#4f7dff);border-color:rgba(79,125,255,.3);background:rgba(79,125,255,.07);}",
+      ".dshpb-badgeWarn{color:#b45309;border-color:rgba(180,83,9,.3);background:rgba(180,83,9,.08);}",
       ".dshpb-desc{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.55;overflow-wrap:anywhere;}",
       ".dshpb-pkgLine{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.6;}",
       ".dshpb-pkgName{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;overflow-wrap:anywhere;}",
@@ -248,6 +355,23 @@ window.__ModuleLoader__.load({
       ".dshpb-stateTitle{color:var(--dsw-alias-label-primary);font-size:13.5px;font-weight:600;}",
       ".dshpb-spinner{width:20px;height:20px;border:2px solid var(--dsw-alias-border-l2);border-top-color:var(--dsw-alias-brand-primary,#4f7dff);border-radius:50%;animation:dshpb-spin .8s linear infinite;}",
       ".dshpb-foot{margin:0;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.65;}",
+      ".dshpb-backups{margin-top:6px;padding-top:16px;border-top:.5px solid var(--dsw-alias-border-l4);display:flex;flex-direction:column;gap:10px;}",
+      ".dshpb-backupsHead{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;}",
+      ".dshpb-backupsTitleWrap{flex:1;min-width:220px;}",
+      ".dshpb-backupsTitle{margin:0;color:var(--dsw-alias-label-primary);font-size:15px;font-weight:650;line-height:1.45;}",
+      ".dshpb-backupsSub{margin:3px 0 0;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:1.6;}",
+      ".dshpb-backupsActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}",
+      ".dshpb-backupList{display:flex;flex-direction:column;gap:7px;margin:0;padding:0;list-style:none;}",
+      ".dshpb-backupItem{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:.5px solid var(--dsw-alias-border-l4);border-radius:11px;background:var(--dsw-alias-bg-layer-3);}",
+      ".dshpb-backupMain{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px;}",
+      ".dshpb-backupTop{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;}",
+      ".dshpb-backupName{color:var(--dsw-alias-label-primary);font-size:13px;font-weight:600;line-height:1.5;overflow-wrap:anywhere;}",
+      ".dshpb-backupMeta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.6;overflow-wrap:anywhere;}",
+      ".dshpb-backupActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;}",
+      ".dshpb-backupState{display:flex;align-items:center;justify-content:center;min-height:72px;padding:16px 14px;border:.5px dashed var(--dsw-alias-border-l4);border-radius:11px;color:var(--dsw-alias-label-tertiary);text-align:center;font-size:12px;line-height:1.6;}",
+      ".dshpb-backupStateText{display:flex;flex-direction:column;align-items:center;gap:3px;}",
+      ".dshpb-backupStateTitle{color:var(--dsw-alias-label-primary);font-weight:600;}",
+      ".dshpb-backupFoot{margin:0;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.65;}",
       ".dshpb-overlay{position:fixed;inset:0;z-index:2500;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.48);backdrop-filter:blur(2px);}",
       ".dshpb-dialog{width:min(470px,calc(100vw - 40px));max-height:min(620px,calc(100vh - 48px));overflow:auto;padding:20px;border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-base);box-shadow:0 18px 60px rgba(15,23,42,.28);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.6;}",
       ".dshpb-dialogTitle{margin:0 0 6px;font-size:16px;font-weight:650;line-height:1.45;}",
@@ -265,6 +389,7 @@ window.__ModuleLoader__.load({
     const ICON_SEARCH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.4"></circle><path d="m10.4 10.4 3 3"></path></svg>';
     const ICON_REFRESH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 7.3A5.3 5.3 0 1 1 11.7 3.8"></path><path d="M11.8 1.8v2.5H9.3"></path></svg>';
     const ICON_TRASH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.7 4.2h10.6M6.2 4.2V2.9c0-.4.3-.7.7-.7h2.2c.4 0 .7.3.7.7v1.3m-5.7 0 .5 8.3c0 .5.4.8.9.8h4.9c.5 0 .9-.3.9-.8l.5-8.3M6.4 7v3.6M9.6 7v3.6"></path></svg>';
+    const ICON_BACKUP = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2v6.9M5.5 6.7 8 9.2l2.5-2.5M3.1 10.2v2c0 .6.5 1.1 1.1 1.1h7.6c.6 0 1.1-.5 1.1-1.1v-2"></path></svg>';
 
     function dictString(key) {
       return (STRINGS.zh[key] === undefined ? key : STRINGS.zh[key]);
@@ -327,6 +452,101 @@ window.__ModuleLoader__.load({
     function canRemove(bundle) {
       return bundle !== null && bundle.removable === true && bundle.name !== SELF_NAME
         && !bundle.name.startsWith("@deepseek-ai/dsh-");
+    }
+
+    function canBackup(bundle) {
+      return bundle !== null && typeof bundle === "object"
+        && bundle.installed === true && bundle.availability === "profile"
+        && bundle.name !== SELF_NAME && !bundle.name.startsWith("@deepseek-ai/dsh-");
+    }
+
+    const BACKUP_ERROR_KEYS = {
+      BUSY: "backupErrBusy",
+      PLUGIN_NOT_FOUND: "backupErrPluginNotFound",
+      NOT_BACKUPABLE: "backupErrNotBackupable",
+      SOURCE_MISSING: "backupErrSourceMissing",
+      SOURCE_UNREADABLE: "backupErrSourceInvalid",
+      SOURCE_INVALID: "backupErrSourceInvalid",
+      BACKUP_NOT_FOUND: "backupErrNotFound",
+      BACKUP_INCOMPLETE: "backupErrIncomplete",
+      BACKUP_CORRUPT: "backupErrIncomplete",
+      BACKUP_UNREADABLE: "backupErrList",
+      BACKUP_ARCHIVE_FAILED: "backupErrArchive",
+      RESTORE_FAILED: "backupErrRestore",
+      BACKUP_CREATE_FAILED: "backupErrCreate",
+      BACKUP_DELETE_FAILED: "backupErrDelete",
+      BACKUP_LIST_FAILED: "backupErrList",
+      NO_DSH_HOME: "backupErrGeneric",
+      INTERNAL_ERROR: "backupErrGeneric",
+    };
+
+    async function callBackupApi(path, options) {
+      let response;
+      try {
+        response = await fetch(path, Object.assign({ credentials: "same-origin", cache: "no-store" }, options || {}));
+      } catch {
+        const error = new Error("backup service unreachable");
+        error.code = "NETWORK";
+        throw error;
+      }
+      let payload = null;
+      try {
+        payload = await response.json();
+      } catch {
+        payload = null;
+      }
+      if (!response.ok || payload === null || typeof payload !== "object" || payload.ok !== true) {
+        const error = new Error(payload && typeof payload.error === "string" ? payload.error : "backup request failed");
+        if (payload !== null && typeof payload === "object") Object.assign(error, payload);
+        if (typeof error.code !== "string" || error.code.length === 0) error.code = "REQUEST_FAILED";
+        throw error;
+      }
+      return payload;
+    }
+
+    function backupErrorText(error, t) {
+      if (error === null || error === undefined) return t("backupErrGeneric");
+      const code = typeof error === "object" && typeof error.code === "string" ? error.code : "";
+      if (code === "NETWORK") return t("backupErrNetwork");
+      if (code === "VERSION_CONFLICT") {
+        const current = typeof error.currentVersion === "string" && error.currentVersion.length > 0 ? " v" + error.currentVersion : "";
+        const backup = typeof error.backupVersion === "string" && error.backupVersion.length > 0 ? " v" + error.backupVersion : "";
+        return t("backupStateConflict") + " (" + (current || "?") + " → " + (backup || "?") + "). " + t("backupConflictHint");
+      }
+      if (code !== "" && BACKUP_ERROR_KEYS[code] !== undefined) {
+        let text = t(BACKUP_ERROR_KEYS[code]);
+        if (code === "RESTORE_FAILED" && typeof error.reason === "string" && error.reason.length > 0) {
+          if (error.reason === "incompatible-version") text += " " + t("backupErrIncompatible");
+          else text += " (" + error.reason + ")";
+        }
+        return text;
+      }
+      if (typeof error.message === "string" && error.message.trim().length > 0) return error.message.trim();
+      return t("backupErrGeneric");
+    }
+
+    function backupApplicationSuffix(application, t) {
+      if (application === "restart-required") return " " + t("restartHint");
+      if (application === "overridden") return " " + t("overrideHint");
+      return "";
+    }
+
+    function backupTitleOf(backup, props) {
+      return localized(backup && backup.plugin && backup.plugin.meta ? backup.plugin.meta.title : undefined, props.resolveText)
+        || (backup && backup.plugin ? backup.plugin.name : "");
+    }
+
+    function formatBytes(bytes) {
+      if (typeof bytes !== "number" || !isFinite(bytes) || bytes < 0) return "";
+      if (bytes < 1024) return Math.round(bytes) + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function formatBackupTime(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return typeof value === "string" ? value : "";
+      return date.toLocaleString([], { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
     }
 
     function errorMessage(error, t) {
@@ -405,17 +625,24 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = React.useState(null);
       const [notice, setNotice] = React.useState(null);
       const [confirm, setConfirm] = React.useState(null);
+      const [backups, setBackups] = React.useState([]);
+      const [backupStatus, setBackupStatus] = React.useState("loading");
+      const [backupError, setBackupError] = React.useState(null);
+      const [backupRefreshing, setBackupRefreshing] = React.useState(false);
+      const [backupDialog, setBackupDialog] = React.useState(null);
       const [query, setQuery] = React.useState("");
       const [filter, setFilter] = React.useState("all");
       const [selected, setSelected] = React.useState(() => new Set());
       const aliveRef = React.useRef(true);
       const requestSeq = React.useRef(0);
+      const backupSeq = React.useRef(0);
 
       React.useEffect(() => {
         aliveRef.current = true;
         return () => {
           aliveRef.current = false;
           requestSeq.current++;
+          backupSeq.current++;
         };
       }, []);
 
@@ -453,6 +680,26 @@ window.__ModuleLoader__.load({
         }
       }, [listBundles]);
 
+      const loadBackups = React.useCallback(async (initial) => {
+        const seq = ++backupSeq.current;
+        setBackupRefreshing(true);
+        if (initial) setBackupStatus("loading");
+        try {
+          const answer = await callBackupApi("/plugin-butler/backups", { method: "GET" });
+          if (!aliveRef.current || seq !== backupSeq.current) return;
+          const next = Array.isArray(answer.backups) ? answer.backups : [];
+          setBackups(next);
+          setBackupStatus("ready");
+          setBackupError(null);
+        } catch (error) {
+          if (!aliveRef.current || seq !== backupSeq.current) return;
+          setBackupError(error);
+          setBackupStatus((previous) => previous === "ready" ? "ready" : "error");
+        } finally {
+          if (aliveRef.current && seq === backupSeq.current) setBackupRefreshing(false);
+        }
+      }, []);
+
       React.useEffect(() => {
         let unsubscribe = () => {};
         if (typeof subscribe === "function") {
@@ -463,19 +710,23 @@ window.__ModuleLoader__.load({
           }
         }
         void load(true);
+        void loadBackups(true);
         return () => {
           try { unsubscribe(); } catch {}
         };
-      }, [load, subscribe]);
+      }, [load, loadBackups, subscribe]);
 
       React.useEffect(() => {
-        if (!confirm) return undefined;
+        if (!confirm && backupDialog === null) return undefined;
         const onKeyDown = (event) => {
-          if (event.key === "Escape" && busy === null) setConfirm(null);
+          if (event.key === "Escape" && busy === null) {
+            setConfirm(null);
+            setBackupDialog(null);
+          }
         };
         document.addEventListener("keydown", onKeyDown);
         return () => document.removeEventListener("keydown", onKeyDown);
-      }, [confirm, busy]);
+      }, [confirm, backupDialog, busy]);
 
       const toggleSelected = (name) => {
         setSelected((previous) => {
@@ -557,7 +808,103 @@ window.__ModuleLoader__.load({
         await load(false);
       };
 
+      const backupPlugins = async (names) => {
+        if (busy !== null || !Array.isArray(names) || names.length === 0) return;
+        const requested = Array.from(new Set(names));
+        const labels = new Map();
+        for (const name of requested) {
+          const bundle = bundles.find((candidate) => candidate.name === name);
+          labels.set(name, bundle ? titleOf(bundle, props) : name);
+        }
+        setBackupDialog(null);
+        setNotice(null);
+        setBusy({ action: "backup", names: requested });
+        const succeeded = [];
+        const failed = [];
+        for (const name of requested) {
+          try {
+            const answer = await callBackupApi("/plugin-butler/backups/create", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ name })
+            });
+            const version = answer.backup && answer.backup.plugin ? " v" + answer.backup.plugin.version : "";
+            succeeded.push(labels.get(name) + version);
+          } catch (error) {
+            failed.push(labels.get(name) + " (" + name + "): " + backupErrorText(error, t));
+          }
+        }
+        if (!aliveRef.current) return;
+        setBusy(null);
+        if (failed.length === 0) {
+          const separator = t("confirmCancel") === "Cancel" ? ", " : "、";
+          setNotice({ kind: "success", text: t("backupSuccessPrefix") + succeeded.join(separator) });
+        } else {
+          const lines = failed.slice();
+          if (succeeded.length > 0) lines.push(t("partialSuccessPrefix") + succeeded.join("、"));
+          setNotice({ kind: "error", title: t("backupsPartialFailed"), lines });
+        }
+        await loadBackups(false);
+      };
+
+      const restoreSavedBackup = async (backup) => {
+        if (busy !== null || !backup) return;
+        const label = backupTitleOf(backup, props) + " v" + backup.plugin.version;
+        setBackupDialog(null);
+        setNotice(null);
+        setBusy({ action: "restore", id: backup.id });
+        let answer;
+        try {
+          answer = await callBackupApi("/plugin-butler/backups/restore", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ id: backup.id })
+          });
+        } catch (error) {
+          if (!aliveRef.current) return;
+          setBusy(null);
+          setNotice({ kind: "error", title: t("restoreFailedPrefix") + label, lines: [backupErrorText(error, t)] });
+          await load(false);
+          return;
+        }
+        if (!aliveRef.current) return;
+        setBusy(null);
+        const result = answer.result && typeof answer.result === "object" ? answer.result : {};
+        let text;
+        if (result.status === "already-installed") text = t("restoreAlready") + label;
+        else if (result.status === "state-restored") {
+          const enabledLabel = result.plugin && result.plugin.enabled ? t("badgeEnabled") : t("badgeDisabled");
+          text = t("restoreStateSuccessPrefix") + label + " (" + enabledLabel + ")" + backupApplicationSuffix(result.application, t);
+        } else text = t("restoreSuccessPrefix") + label + backupApplicationSuffix(result.application, t);
+        setNotice({ kind: "success", text });
+        await load(false);
+      };
+
+      const removeSavedBackup = async (backup) => {
+        if (busy !== null || !backup) return;
+        const label = backupTitleOf(backup, props) + " v" + backup.plugin.version;
+        setBackupDialog(null);
+        setNotice(null);
+        setBusy({ action: "deleteBackup", id: backup.id });
+        try {
+          await callBackupApi("/plugin-butler/backups/delete", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ id: backup.id })
+          });
+          if (!aliveRef.current) return;
+          setNotice({ kind: "success", text: t("deleteBackupSuccess") + label });
+        } catch (error) {
+          if (!aliveRef.current) return;
+          setNotice({ kind: "error", title: t("deleteBackupFailedPrefix") + label, lines: [backupErrorText(error, t)] });
+        }
+        if (!aliveRef.current) return;
+        setBusy(null);
+        await loadBackups(false);
+      };
+
       const removableCount = bundles.filter(canRemove).length;
+      const backupableCount = bundles.filter(canBackup).length;
       const enabledCount = bundles.filter((bundle) => bundle.enabled).length;
       const normalizedQuery = query.trim().toLowerCase();
       const filtered = bundles.filter((bundle) => {
@@ -634,7 +981,8 @@ window.__ModuleLoader__.load({
         h("div", { className: "dshpb-search" }, h("span", { dangerouslySetInnerHTML: { __html: ICON_SEARCH } }), h("input", { type: "search", className: "dshpb-input", value: query, onChange: (event) => setQuery(event.target.value), placeholder: t("searchPlaceholder"), "aria-label": t("searchAria"), autoComplete: "off", spellCheck: false })),
         h("div", { className: "dshpb-filters", role: "group", "aria-label": t("filterAll") }, filterOptions.map(([key, label]) => h("button", { key, type: "button", className: "dshpb-filter", "aria-pressed": filter === key, onClick: () => setFilter(key) }, t(label)))),
         h("span", { className: "dshpb-spacer" }),
-        h("button", { type: "button", className: "dshpb-btn dshpb-btnRefresh" + (refreshing ? " dshpb-spinning" : ""), onClick: () => { void load(false); }, disabled: refreshing || busy !== null, "aria-label": t("refresh"), title: t("refresh") }, h("span", { dangerouslySetInnerHTML: { __html: ICON_REFRESH } }), t("refresh")),
+        h("button", { type: "button", className: "dshpb-btn dshpb-btnRefresh" + (refreshing ? " dshpb-spinning" : ""), onClick: () => { void load(false); void loadBackups(false); }, disabled: refreshing || busy !== null, "aria-label": t("refresh"), title: t("refresh") }, h("span", { dangerouslySetInnerHTML: { __html: ICON_REFRESH } }), t("refresh")),
+        h("button", { type: "button", className: "dshpb-btn", "data-action": "backup-all", disabled: backupableCount === 0 || busy !== null, title: backupableCount === 0 ? t("backupNoPlugins") : undefined, onClick: () => { void backupPlugins(bundles.filter(canBackup).map((bundle) => bundle.name)); } }, h("span", { dangerouslySetInnerHTML: { __html: ICON_BACKUP } }), t("backupAll") + (backupableCount > 0 ? " (" + backupableCount + ")" : "")),
         h("button", { type: "button", className: "dshpb-btn dshpb-btnDanger", disabled: selected.size === 0 || busy !== null, "aria-label": t("deleteSelectedAria"), "data-action": "remove-selected", onClick: () => setConfirm(Array.from(selected)) }, h("span", { dangerouslySetInnerHTML: { __html: ICON_TRASH } }), t("deleteSelected") + (selected.size > 0 ? " (" + selected.size + ")" : ""))
       );
 
@@ -645,8 +993,12 @@ window.__ModuleLoader__.load({
       if (notice !== null) {
         noticeNodes.push(h(Notice, { key: "operation-notice", notice, t, onDismiss: () => setNotice(null) }));
       }
+      if (backupError !== null && backupStatus === "ready") {
+        noticeNodes.push(h(Notice, { key: "backup-error", notice: { kind: "error", title: t("backupsLoadFailed"), text: backupErrorText(backupError, t) }, t, onDismiss: () => setBackupError(null) }));
+      }
 
       const showRemoving = busy !== null && busy.action === "remove";
+      const showBackingUp = busy !== null && busy.action === "backup";
       const listHead = filtered.length > 0 ? h(
         "div",
         { className: "dshpb-listHead" },
@@ -663,6 +1015,8 @@ window.__ModuleLoader__.load({
         const toggleReason = name === SELF_NAME ? t("selfHint") : bundle.readOnlyReason ? t("protectedToggle") : undefined;
         const checked = selected.has(name);
         const isBusyToggle = busy !== null && busy.action === "toggle" && busy.name === name;
+        const backupable = canBackup(bundle);
+        const backupReason = name === SELF_NAME ? t("backupSelfHint") : !backupable ? t("backupErrNotBackupable") : undefined;
         const statusTone = bundle.error ? "Bad" : bundle.enabled ? "Ok" : "";
         const statusLabel = bundle.error ? t("badgeError") : bundle.enabled ? t("badgeEnabled") : t("badgeDisabled");
         return h(
@@ -705,6 +1059,7 @@ window.__ModuleLoader__.load({
           h(
             "div",
             { className: "dshpb-actions" },
+            h("button", { type: "button", className: "dshpb-btn", "data-action": "backup", "aria-label": t("backup") + " " + title, title: backupReason, disabled: !backupable || busy !== null, onClick: () => { setNotice(null); setConfirm(null); void backupPlugins([name]); } }, showBackingUp && busy.names.includes(name) ? t("backupBusy") : t("backup")),
             h("button", { type: "button", className: "dshpb-btn", "data-action": "toggle", "aria-label": t("toggleAriaPrefix") + title, title: toggleReason, disabled: busy !== null || Boolean(bundle.readOnlyReason) || name === SELF_NAME, onClick: () => { void toggleBundle(bundle); } }, isBusyToggle ? t("refreshing") : (bundle.enabled ? t("disable") : t("enable"))),
             h("button", { type: "button", className: "dshpb-btn dshpb-btnDanger", "data-action": "remove", "aria-label": t("deleteAriaPrefix") + title, title: deleteReason, disabled: protectedDelete || busy !== null, onClick: () => { setNotice(null); setConfirm([name]); } }, showRemoving && busy.names.includes(name) ? t("removingItem") : t("delete"))
           )
@@ -712,6 +1067,133 @@ window.__ModuleLoader__.load({
       });
 
       const list = filtered.length === 0 ? h("div", { className: "dshpb-state" }, h("div", { className: "dshpb-stateTitle" }, t("empty")), h("div", null, t("emptyHint"))) : h("ul", { className: "dshpb-list", role: "list" }, rows);
+
+      const backupItems = backups.map((backup) => {
+        if (!backup || !backup.plugin || typeof backup.plugin.name !== "string") return null;
+        const title = backupTitleOf(backup, props);
+        const installed = bundles.find((candidate) => candidate.installed === true && candidate.name === backup.plugin.name);
+        let stateKey = "missing";
+        let stateTone = "";
+        let stateLabel = t("backupStateMissing");
+        if (installed) {
+          if (installed.version === backup.plugin.version) {
+            stateKey = "same";
+            stateTone = "Ok";
+            stateLabel = t("backupStateInstalled");
+          } else {
+            stateKey = "conflict";
+            stateTone = "Warn";
+            stateLabel = t("backupStateConflict") + (installed.version ? " v" + installed.version : "");
+          }
+        }
+        const stateMatches = stateKey === "same" && installed && installed.enabled === backup.plugin.enabled;
+        const restoreBusy = busy !== null && busy.action === "restore" && busy.id === backup.id;
+        const deleteBusy = busy !== null && busy.action === "deleteBackup" && busy.id === backup.id;
+        const restoreDisabled = busy !== null || stateKey === "conflict" || Boolean(stateMatches);
+        const restoreTitle = stateKey === "conflict"
+          ? t("backupConflictHint")
+          : stateMatches ? t("backupAlreadyCurrent") : undefined;
+        return h(
+          "li",
+          { key: backup.id, className: "dshpb-backupItem", "data-dshpb-backup": backup.id, "data-plugin-name": backup.plugin.name },
+          h(
+            "div",
+            { className: "dshpb-backupMain" },
+            h(
+              "div",
+              { className: "dshpb-backupTop" },
+              h("span", { className: "dshpb-backupName" }, title),
+              h(Badge, { tone: backup.plugin.enabled ? "Ok" : "" }, backup.plugin.enabled ? t("badgeEnabled") : t("badgeDisabled")),
+              h(Badge, { tone: stateTone }, stateLabel)
+            ),
+            h(
+              "div",
+              { className: "dshpb-backupMeta" },
+              h("span", { className: "dshpb-pkgName" }, backup.plugin.name),
+              h("span", { className: "dshpb-dot" }),
+              h("span", null, "v" + backup.plugin.version),
+              h("span", { className: "dshpb-dot" }),
+              h("span", null, formatBackupTime(backup.createdAt)),
+              typeof backup.sizeBytes === "number" ? h("span", { className: "dshpb-dot" }) : null,
+              typeof backup.sizeBytes === "number" ? h("span", null, formatBytes(backup.sizeBytes)) : null
+            )
+          ),
+          h(
+            "div",
+            { className: "dshpb-backupActions" },
+            h("button", {
+              type: "button",
+              className: "dshpb-btn",
+              "data-action": "restore-backup",
+              "data-backup-id": backup.id,
+              title: restoreTitle,
+              disabled: restoreDisabled,
+              onClick: () => { setNotice(null); setBackupDialog({ kind: "restore", id: backup.id }); }
+            }, restoreBusy ? t("restoring") : t("restore")),
+            h("button", {
+              type: "button",
+              className: "dshpb-btn dshpb-btnDanger",
+              "data-action": "delete-backup",
+              "data-backup-id": backup.id,
+              disabled: busy !== null,
+              onClick: () => { setNotice(null); setBackupDialog({ kind: "delete", id: backup.id }); }
+            }, deleteBusy ? t("deleteBackupBusy") : t("deleteBackup"))
+          )
+        );
+      }).filter(Boolean);
+
+      let backupBody;
+      if (backupStatus === "loading") {
+        backupBody = h("div", { className: "dshpb-backupState", role: "status" }, h("div", { className: "dshpb-backupStateText" }, h("div", { className: "dshpb-backupStateTitle" }, t("backupsLoading"))));
+      } else if (backupStatus === "error" && backupItems.length === 0) {
+        backupBody = h(
+          "div",
+          { className: "dshpb-backupState", role: "alert" },
+          h(
+            "div",
+            { className: "dshpb-backupStateText" },
+            h("div", { className: "dshpb-backupStateTitle" }, t("backupsLoadFailed")),
+            h("div", null, backupError !== null ? backupErrorText(backupError, t) : t("backupErrList")),
+            h("button", { type: "button", className: "dshpb-btn dshpb-btnPrimary", onClick: () => { void loadBackups(true); }, disabled: backupRefreshing }, t("retry"))
+          )
+        );
+      } else if (backupItems.length === 0) {
+        backupBody = h(
+          "div",
+          { className: "dshpb-backupState" },
+          h("div", { className: "dshpb-backupStateText" }, h("div", { className: "dshpb-backupStateTitle" }, t("backupsEmpty")), h("div", null, t("backupsEmptyHint")))
+        );
+      } else {
+        backupBody = h("ul", { className: "dshpb-backupList", role: "list" }, backupItems);
+      }
+
+      const backupsSection = h(
+        "section",
+        { className: "dshpb-backups", "data-dshpb-backups": "", "aria-label": t("backupsTitle") },
+        h(
+          "div",
+          { className: "dshpb-backupsHead" },
+          h(
+            "div",
+            { className: "dshpb-backupsTitleWrap" },
+            h("h3", { className: "dshpb-backupsTitle" }, t("backupsTitle") + (backupStatus === "ready" ? " (" + String(backups.length) + ")" : "")),
+            h("p", { className: "dshpb-backupsSub" }, t("backupsSubtitle"))
+          ),
+          h(
+            "div",
+            { className: "dshpb-backupsActions" },
+            h("button", {
+              type: "button",
+              className: "dshpb-btn dshpb-btnRefresh" + (backupRefreshing ? " dshpb-spinning" : ""),
+              "data-action": "refresh-backups",
+              disabled: backupRefreshing || busy !== null,
+              onClick: () => { void loadBackups(false); }
+            }, h("span", { dangerouslySetInnerHTML: { __html: ICON_REFRESH } }), t("backupsRefresh"))
+          )
+        ),
+        backupBody,
+        h("p", { className: "dshpb-backupFoot" }, t("backupsLocation"))
+      );
 
       const dialog = confirmNames.length > 0 ? h(
         "div",
@@ -736,16 +1218,58 @@ window.__ModuleLoader__.load({
         )
       ) : null;
 
+      const pendingBackup = backupDialog !== null && typeof backupDialog.id === "string"
+        ? backups.find((backup) => backup && backup.id === backupDialog.id)
+        : undefined;
+      const backupDialogNode = backupDialog !== null && pendingBackup !== undefined ? h(
+        "div",
+        { className: "dshpb-overlay", onMouseDown: (event) => { if (event.target === event.currentTarget && busy === null) setBackupDialog(null); } },
+        h(
+          "div",
+          { className: "dshpb-dialog", role: "dialog", "aria-modal": "true", "aria-labelledby": "dshpb-backup-dialog-title", "data-dshpb-backup-dialog": backupDialog.kind },
+          h("h3", { className: "dshpb-dialogTitle", id: "dshpb-backup-dialog-title" }, backupDialog.kind === "restore" ? t("restoreTitle") : t("deleteBackupTitle")),
+          backupDialog.kind === "restore" ? h("p", { className: "dshpb-dialogText" }, t("restoreIntro")) : null,
+          h(
+            "ul",
+            { className: "dshpb-confirmList" },
+            h(
+              "li",
+              { className: "dshpb-confirmItem" },
+              h("strong", null, backupTitleOf(pendingBackup, props) + " v" + pendingBackup.plugin.version),
+              h("code", null, pendingBackup.plugin.name + " · " + formatBackupTime(pendingBackup.createdAt))
+            )
+          ),
+          h("p", { className: "dshpb-dialogNote" }, backupDialog.kind === "restore" ? t("restoreNotice") : t("deleteBackupNotice")),
+          h(
+            "div",
+            { className: "dshpb-dialogActions" },
+            h("button", { type: "button", className: "dshpb-btn", autoFocus: true, disabled: busy !== null, onClick: () => setBackupDialog(null), "data-dialog-action": "cancel-backup" }, t("confirmCancel")),
+            h("button", {
+              type: "button",
+              className: "dshpb-btn " + (backupDialog.kind === "restore" ? "dshpb-btnPrimary" : "dshpb-btnDangerSolid"),
+              disabled: busy !== null,
+              onClick: () => {
+                if (backupDialog.kind === "restore") void restoreSavedBackup(pendingBackup);
+                else void removeSavedBackup(pendingBackup);
+              },
+              "data-dialog-action": backupDialog.kind === "restore" ? "confirm-restore" : "confirm-delete-backup"
+            }, backupDialog.kind === "restore" ? (busy !== null && busy.action === "restore" ? t("restoring") : t("restoreConfirm")) : t("deleteBackupConfirm"))
+          )
+        )
+      ) : null;
+
       return h(
         "div",
-        { className: "dshpb-root", "data-dshpb-root": "", "aria-busy": busy !== null || refreshing ? "true" : "false" },
+        { className: "dshpb-root", "data-dshpb-root": "", "aria-busy": busy !== null || refreshing || backupRefreshing ? "true" : "false" },
         header,
         toolbar,
         noticeNodes,
         listHead,
         list,
+        backupsSection,
         h("p", { className: "dshpb-foot" }, t("footerNote")),
-        dialog
+        dialog,
+        backupDialogNode
       );
     }
 
