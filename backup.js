@@ -182,7 +182,55 @@ async function readRecord(ctx, id) {
   return { dir, record };
 }
 
+function compareSnapshotAge(left, right) {
+  return Date.parse(left.createdAt) - Date.parse(right.createdAt) || left.id.localeCompare(right.id);
+}
+
+// Retention policy: a plugin has only one local backup. When several exist
+// (for example after upgrading from 1.3.0), keep the requested snapshot or
+// the newest one for each plugin and remove the rest.
+async function pruneLocalBackups(ctx, { keepIds = [] } = {}) {
+  const root = backupRoot(ctx);
+  let entries;
+  try {
+    entries = await readdir(root, { withFileTypes: true });
+  } catch (error) {
+    if (error?.code === "ENOENT") return [];
+    throw error;
+  }
+  const requested = new Set(keepIds.filter(isSafeBackupId));
+  const groups = new Map();
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !isSafeBackupId(entry.name)) continue;
+    try {
+      const { record } = await readRecord(ctx, entry.name);
+      const list = groups.get(record.plugin.name) ?? [];
+      list.push(record);
+      groups.set(record.plugin.name, list);
+    } catch (error) {
+      warn(ctx, `ignored an unreadable backup entry (${entry.name})`, error);
+    }
+  }
+  const removed = [];
+  for (const records of groups.values()) {
+    const requestedRecords = records.filter((record) => requested.has(record.id));
+    const candidates = requestedRecords.length > 0 ? requestedRecords : records;
+    const keeper = candidates.slice().sort(compareSnapshotAge).at(-1);
+    for (const record of records) {
+      if (record.id === keeper.id) continue;
+      try {
+        await rm(join(root, record.id), { recursive: true, force: false });
+        removed.push(record.id);
+      } catch (error) {
+        warn(ctx, `could not remove the old local backup ${record.id}`, error);
+      }
+    }
+  }
+  return removed;
+}
+
 async function listBackups(ctx) {
+  await pruneLocalBackups(ctx);
   const root = backupRoot(ctx);
   let entries;
   try {
@@ -297,7 +345,8 @@ async function createBackup(ctx, name) {
     };
     await writeFile(join(tempDir, "backup.json"), JSON.stringify(record, null, 2), "utf8");
     await rename(tempDir, finalDir);
-    return publicRecord(record);
+    const replaced = await pruneLocalBackups(ctx, { keepIds: [id] });
+    return { ...publicRecord(record), replaced };
   } catch (error) {
     try {
       await rm(tempDir, { recursive: true, force: true });
@@ -767,9 +816,9 @@ async function prepareGitWorkDir(ctx, config, { createIfMissing = true } = {}) {
   }
   const exists = await remoteBranchExists(config.remote, config.branch, hasRepository ? workDir : root, config.proxy);
   if (!exists) {
-    if (!createIfMissing) return { workDir, empty: true };
+    if (!createIfMissing) return { workDir, empty: true, remoteHead: null };
     await initializeGitWorkDir(workDir, config.remote, config.proxy);
-    return { workDir, empty: true };
+    return { workDir, empty: true, remoteHead: null };
   }
   if (hasRepository) {
     await runGitChecked(["remote", "set-url", "origin", config.remote], { cwd: workDir, remote: config.remote, proxy: config.proxy, action: "configure remote" });
@@ -777,39 +826,56 @@ async function prepareGitWorkDir(ctx, config, { createIfMissing = true } = {}) {
     await initializeGitWorkDir(workDir, config.remote, config.proxy);
   }
   await runGitChecked(["fetch", "--no-tags", "origin", `refs/heads/${config.branch}`], { cwd: workDir, remote: config.remote, proxy: config.proxy, action: "fetch" });
+  const remoteHead = (await runGitChecked(["rev-parse", "--verify", "FETCH_HEAD"], { cwd: workDir, remote: config.remote, proxy: config.proxy, action: "read remote revision" })).stdout.trim();
   await runGitChecked(["checkout", "-f", "-B", GIT_WORK_BRANCH, "FETCH_HEAD"], { cwd: workDir, remote: config.remote, proxy: config.proxy, action: "checkout" });
   await runGitChecked(["reset", "--hard", "FETCH_HEAD"], { cwd: workDir, remote: config.remote, proxy: config.proxy, action: "refresh worktree" });
   await runGitChecked(["clean", "-fdx"], { cwd: workDir, remote: config.remote, proxy: config.proxy, action: "clean worktree" });
-  return { workDir, empty: false };
+  return { workDir, empty: false, remoteHead };
 }
 
 function isNonFastForward(result) {
   const text = `${result?.stdout ?? ""}\n${result?.stderr ?? ""}`;
-  return /non-fast-forward|fetch first|\[rejected\]|failed to push some refs|cannot lock ref/i.test(text);
+  return /non-fast-forward|fetch first|stale info|force-with-lease|\[rejected\]|failed to push some refs|cannot lock ref/i.test(text);
 }
 
-async function stageAndPush(ctx, config, workDir, message) {
+// Every successful sync publishes an orphan commit containing only the current
+// snapshot set. The branch therefore has a single commit and no previous
+// package versions. --force-with-lease is pinned to the revision fetched at
+// the start of this attempt, so a concurrent update rejects the push and the
+// caller refetches, re-merges and retries instead of overwriting it blindly.
+async function stageAndPush(ctx, config, workDir, message, { expectedRemoteHead = null } = {}) {
   await runGitChecked(["add", "-A", "--", GIT_REMOTE_DIRNAME], { cwd: workDir, remote: config.remote, proxy: config.proxy, action: "stage backups" });
   const diff = await runGit(["diff", "--cached", "--quiet"], { cwd: workDir, proxy: config.proxy });
   if (diff.timedOut) throw gitFailure("inspect changes", diff, config.remote);
   if (diff.code !== 0 && diff.code !== 1) throw gitFailure("inspect changes", diff, config.remote);
   if (diff.code === 0) {
-    const head = await runGit(["rev-parse", "--verify", "HEAD"], { cwd: workDir, proxy: config.proxy });
-    return { status: "up-to-date", commit: head.code === 0 ? head.stdout.trim() : null };
+    return { status: "up-to-date", commit: expectedRemoteHead };
   }
-  await runGitChecked([
+  const tree = (await runGitChecked(["write-tree"], { cwd: workDir, remote: config.remote, proxy: config.proxy, action: "build snapshot tree" })).stdout.trim();
+  const commit = (await runGitChecked([
     "-c", "user.name=plugin-butler",
     "-c", "user.email=plugin-butler@localhost",
     "-c", "commit.gpgsign=false",
-    "commit", "-m", message
-  ], { cwd: workDir, remote: config.remote, proxy: config.proxy, action: "commit" });
-  const commit = (await runGitChecked(["rev-parse", "HEAD"], { cwd: workDir, remote: config.remote, proxy: config.proxy, action: "read commit" })).stdout.trim();
-  const push = await runGit(["push", "origin", `HEAD:refs/heads/${config.branch}`], { cwd: workDir, proxy: config.proxy });
+    "commit-tree", tree, "-m", message
+  ], { cwd: workDir, remote: config.remote, proxy: config.proxy, action: "commit latest snapshot" })).stdout.trim();
+  const ref = `refs/heads/${config.branch}`;
+  const pushArgs = ["push"];
+  if (expectedRemoteHead !== null) pushArgs.push(`--force-with-lease=${ref}:${expectedRemoteHead}`);
+  pushArgs.push("origin", `${commit}:${ref}`);
+  const push = await runGit(pushArgs, { cwd: workDir, proxy: config.proxy });
   if (push.timedOut || push.code !== 0) {
     if (!push.timedOut && isNonFastForward(push)) return { status: "conflict" };
     throw gitFailure("push", push, config.remote);
   }
   return { status: "pushed", commit };
+}
+
+async function discardGitWorkDir(ctx) {
+  try {
+    await rm(gitWorkDir(ctx), { recursive: true, force: true });
+  } catch (error) {
+    warn(ctx, "could not discard the temporary Git cache after pushing", error);
+  }
 }
 
 async function copyLocalSnapshotToWork(ctx, workDir, id) {
@@ -823,6 +889,71 @@ async function copyLocalSnapshotToWork(ctx, workDir, id) {
   await rm(destination, { recursive: true, force: true });
   await cp(dir, destination, { recursive: true, force: false, errorOnExist: true });
   return record;
+}
+
+async function readValidRemoteSnapshots(workDir) {
+  const remoteRoot = join(workDir, GIT_REMOTE_DIRNAME);
+  let entries;
+  try {
+    entries = await readdir(remoteRoot, { withFileTypes: true });
+  } catch (error) {
+    if (error?.code === "ENOENT") return [];
+    throw new BackupError(500, "GIT_REMOTE_READ_FAILED", "the Git backups directory could not be read");
+  }
+  const records = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !isSafeBackupId(entry.name)) continue;
+    const dir = join(remoteRoot, entry.name);
+    try {
+      const record = await readRemoteRecord(dir, entry.name);
+      if (await backupPackageIsValid(dir, record)) records.push(record);
+    } catch {
+      // Ignore an unrelated or damaged directory on the backup branch.
+    }
+  }
+  return records;
+}
+
+// Reconcile a checked-out branch so its working tree has at most one valid
+// snapshot per plugin. New local snapshots win ties against remote ones; an
+// actually newer remote snapshot is never replaced by an older local copy.
+// Legacy duplicate directories from 1.3.0 are collapsed to the newest one.
+async function retainLatestRemoteSnapshots(ctx, workDir, incomingRecords) {
+  const remoteRoot = join(workDir, GIT_REMOTE_DIRNAME);
+  const remoteRecords = await readValidRemoteSnapshots(workDir);
+  const incomingLatest = new Map();
+  for (const record of incomingRecords) {
+    const previous = incomingLatest.get(record.plugin.name);
+    if (!previous || compareSnapshotAge(record, previous) >= 0) incomingLatest.set(record.plugin.name, record);
+  }
+  const winners = new Map();
+  for (const record of remoteRecords) {
+    const previous = winners.get(record.plugin.name);
+    if (!previous || compareSnapshotAge(record, previous.record) > 0) winners.set(record.plugin.name, { record, incoming: false });
+  }
+  for (const [name, record] of incomingLatest) {
+    const previous = winners.get(name);
+    if (!previous || compareSnapshotAge(record, previous.record) >= 0) winners.set(name, { record, incoming: true });
+  }
+  const existingIds = new Set(remoteRecords.map((record) => record.id));
+  const removed = [];
+  for (const record of remoteRecords) {
+    const winner = winners.get(record.plugin.name);
+    if (winner.record.id === record.id) continue;
+    await rm(join(remoteRoot, record.id), { recursive: true, force: true });
+    removed.push(record.id);
+  }
+  const promoted = [];
+  for (const winner of winners.values()) {
+    if (!winner.incoming) continue;
+    promoted.push(winner.record.id);
+    if (!existingIds.has(winner.record.id)) await copyLocalSnapshotToWork(ctx, workDir, winner.record.id);
+  }
+  return {
+    incomingKept: promoted.length,
+    skippedIncoming: incomingLatest.size - promoted.length,
+    removed
+  };
 }
 
 async function rememberGitError(ctx, config, error) {
@@ -840,18 +971,30 @@ async function rememberGitError(ctx, config, error) {
   }
 }
 
-async function pushSnapshotSet(ctx, ids, { actionLabel = "push backups" } = {}) {
+async function pushSnapshotSet(ctx, ids, { actionLabel = "sync latest backups" } = {}) {
   const config = await readGitConfig(ctx);
   if (config.remote.length === 0) throw new BackupError(409, "GIT_NOT_CONFIGURED", "no Git backup repository is configured");
   if (!Array.isArray(ids) || ids.length === 0) throw new BackupError(409, "NO_LOCAL_BACKUPS", "there are no local backups to push");
   const unique = Array.from(new Set(ids));
   for (const id of unique) if (!isSafeBackupId(id)) throw new BackupError(400, "BAD_BACKUP_ID", "invalid backup id");
+  const incomingRecords = [];
+  for (const id of unique) incomingRecords.push((await readRecord(ctx, id)).record);
   try {
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const prepared = await prepareGitWorkDir(ctx, config, { createIfMissing: true });
-      for (const id of unique) await copyLocalSnapshotToWork(ctx, prepared.workDir, id);
-      const result = await stageAndPush(ctx, config, prepared.workDir, `plugin-butler: ${actionLabel} (${unique.length})`);
-      if (result.status === "conflict") continue;
+      const retention = await retainLatestRemoteSnapshots(ctx, prepared.workDir, incomingRecords);
+      const result = await stageAndPush(
+        ctx,
+        config,
+        prepared.workDir,
+        `plugin-butler: ${actionLabel} (${retention.incomingKept})`,
+        { expectedRemoteHead: prepared.remoteHead }
+      );
+      if (result.status === "conflict") {
+        await rm(prepared.workDir, { recursive: true, force: true }).catch(() => {});
+        continue;
+      }
+      await discardGitWorkDir(ctx);
       const pushedAt = new Date().toISOString();
       await writeGitStatus(ctx, {
         lastBranch: config.branch,
@@ -859,7 +1002,14 @@ async function pushSnapshotSet(ctx, ids, { actionLabel = "push backups" } = {}) 
         lastCommit: result.commit,
         lastError: null
       });
-      return { status: result.status, branch: config.branch, commit: result.commit, count: unique.length };
+      return {
+        status: result.status,
+        branch: config.branch,
+        commit: result.commit,
+        count: retention.incomingKept,
+        removed: retention.removed.length,
+        skipped: retention.skippedIncoming
+      };
     }
     throw new BackupError(409, "GIT_PUSH_CONFLICT", "the remote branch changed repeatedly; try again shortly");
   } catch (error) {
@@ -877,8 +1027,8 @@ async function maybeAutoPush(ctx, id) {
   }
   if (config.remote.length === 0 || !config.autoPush) return { status: "disabled" };
   try {
-    const result = await pushSnapshotSet(ctx, [id], { actionLabel: "backup" });
-    return { status: result.status, branch: result.branch, commit: result.commit };
+    const result = await pushSnapshotSet(ctx, [id], { actionLabel: "sync latest backup" });
+    return { status: result.status, branch: result.branch, commit: result.commit, removed: result.removed };
   } catch (error) {
     return {
       status: "failed",
@@ -947,6 +1097,7 @@ async function cacheRemoteSnapshot(ctx, config, prepared, id) {
     if (!(await backupPackageIsValid(existing.dir, existing.record))) {
       throw new BackupError(409, "BACKUP_INCOMPLETE", "a different local backup with this id is damaged");
     }
+    await pruneLocalBackups(ctx, { keepIds: [id] });
     return existing.record;
   } catch (error) {
     if (error instanceof BackupError && error.code !== "BACKUP_NOT_FOUND" && error.status !== 404) throw error;
@@ -955,6 +1106,7 @@ async function cacheRemoteSnapshot(ctx, config, prepared, id) {
   try {
     await cp(source, temp, { recursive: true, force: false, errorOnExist: true });
     await rename(temp, destination);
+    await pruneLocalBackups(ctx, { keepIds: [id] });
   } catch (error) {
     await rm(temp, { recursive: true, force: true }).catch(() => {});
     if (error instanceof BackupError) throw error;
@@ -990,15 +1142,32 @@ async function deleteRemoteBackup(ctx, id) {
         throw new BackupError(404, "BACKUP_NOT_FOUND", "backup does not exist on the configured Git branch");
       }
       await rm(target, { recursive: true, force: true });
-      const result = await stageAndPush(ctx, config, prepared.workDir, `plugin-butler: remove backup ${id}`);
-      if (result.status === "conflict") continue;
+      const retention = await retainLatestRemoteSnapshots(ctx, prepared.workDir, []);
+      const result = await stageAndPush(
+        ctx,
+        config,
+        prepared.workDir,
+        `plugin-butler: remove backup ${id}`,
+        { expectedRemoteHead: prepared.remoteHead }
+      );
+      if (result.status === "conflict") {
+        await rm(prepared.workDir, { recursive: true, force: true }).catch(() => {});
+        continue;
+      }
+      await discardGitWorkDir(ctx);
       await writeGitStatus(ctx, {
         lastBranch: config.branch,
         lastPushAt: new Date().toISOString(),
         lastCommit: result.commit,
         lastError: null
       });
-      return { deleted: id, status: result.status, branch: config.branch, commit: result.commit };
+      return {
+        deleted: id,
+        status: result.status,
+        branch: config.branch,
+        commit: result.commit,
+        pruned: retention.removed
+      };
     }
     throw new BackupError(409, "GIT_PUSH_CONFLICT", "the remote branch changed repeatedly; try again shortly");
   } catch (error) {
@@ -1012,7 +1181,7 @@ function methodNotAllowed(res, allow) {
 }
 
 /**
- * Register the four authenticated same-origin backup endpoints. Mutations are
+ * Register the authenticated same-origin backup endpoints. Mutations are
  * serialized: a second concurrent backup/restore/delete receives 409 BUSY.
  */
 export function registerBackupRoutes(ctx) {
@@ -1074,7 +1243,7 @@ export function registerBackupRoutes(ctx) {
             ids = (await listBackups(ctx)).map((backup) => backup.id);
             if (ids.length === 0) throw new BackupError(409, "NO_LOCAL_BACKUPS", "there are no local backups to push");
           }
-          return pushSnapshotSet(ctx, ids, { actionLabel: body.id === undefined ? "sync local backups" : "backup" });
+          return pushSnapshotSet(ctx, ids, { actionLabel: body.id === undefined ? "sync latest backups" : "sync latest backup" });
         });
         return sendJson(res, 200, { ok: true, result, git: await gitInfo(ctx) });
       }

@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-butler",
-  "version": "1.3.0",
-  "description": "插件管家：在 DSH 插件页集中查看、启停、备份与恢复插件，并支持推送备份到私有 Git 仓库。",
+  "version": "1.4.0",
+  "description": "插件管家：在 DSH 插件页集中查看、启停、备份与恢复插件；本机与私有 Git 云端均只保留每个插件最新一份备份。",
   "type": "module",
   "main": "index.js",
   "icon": "./icon.svg",
