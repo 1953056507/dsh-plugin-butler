@@ -92,14 +92,14 @@ window.__ModuleLoader__.load({
         backupAll: "备份全部",
         backupBusy: "备份中…",
         backupsTitle: "插件备份",
-        backupsSubtitle: "把已安装插件的程序包、版本与启用状态保存到本机。误删后可从备份恢复；不包含会话或模型凭据。",
+        backupsSubtitle: "把已安装插件的程序包、版本与启用状态保存到本机，并可推送到你的私有 Git 仓库。误删后可从备份恢复；不包含会话或模型凭据。",
         backupsRefresh: "刷新备份",
         backupsLoading: "正在读取备份…",
         backupsLoadFailed: "读取备份失败",
         backupsEmpty: "还没有插件备份。",
         backupsEmptyHint: "点插件行的「备份」，或点「备份全部」创建第一份备份。",
         backupNoPlugins: "当前没有可备份的已安装第三方插件。",
-        backupsLocation: "备份只保存在本机 DSH_HOME/plugin-butler-backups，不会上传网络。",
+        backupsLocation: "未配置 Git 时备份只保存在本机 DSH_HOME/plugin-butler-backups；配置并推送后，快照只发送到你指定的私有 Git 远端。",
         backupSuccessPrefix: "已备份：",
         backupsPartialFailed: "部分插件未能备份",
         backupFailedPrefix: "备份失败：",
@@ -141,6 +141,69 @@ window.__ModuleLoader__.load({
         backupErrList: "读取备份目录失败。",
         backupErrNetwork: "无法连接插件备份服务，请确认 DSH 仍在运行。",
         backupErrGeneric: "操作失败，请稍后重试。",
+        gitTitle: "Git 私有仓库备份",
+        gitSubtitle: "把备份快照推送到你指定的私有 Git 仓库，换设备后也能拉回。使用本机 Git 凭据（Credential Manager、SSH key 或 gh auth），插件不保存 Token。",
+        gitUnconfigured: "未配置",
+        gitConfigured: "已配置",
+        gitRemoteLabel: "私有仓库地址",
+        gitRemotePlaceholder: "https://github.com/你的账号/私有仓库.git",
+        gitBranchLabel: "分支",
+        gitProxyLabel: "代理（可选）",
+        gitProxyPlaceholder: "http://127.0.0.1:7897",
+        gitAutoPush: "本地备份后自动推送到 Git",
+        gitSave: "保存并测试连接",
+        gitSaving: "连接中…",
+        gitConnectOk: "Git 仓库连接成功，配置已保存。",
+        gitConnectFailed: "Git 仓库连接失败，配置已保存但暂时不可用",
+        gitSaveFailed: "保存 Git 备份配置失败",
+        gitPushAll: "推送全部到 Git",
+        gitPushing: "推送中…",
+        gitPushSuccess: "已推送到 Git：",
+        gitPushUpToDate: "Git 远端已是最新：",
+        gitPushFailed: "Git 推送失败：",
+        gitRefresh: "刷新 Git 备份",
+        gitRefreshing: "读取远端…",
+        gitRemoteLoadFailed: "读取 Git 远端备份失败",
+        gitRemoteTitle: "Git 远端备份",
+        gitRemoteEmpty: "远端分支上还没有备份。",
+        gitRemoteEmptyHint: "点「推送全部到 Git」，或启用自动推送后创建新备份。",
+        gitRemoteNotLoaded: "保存并连接 Git 后，可在上方刷新远端备份列表。",
+        gitLocalBadge: "Git 已同步",
+        gitCachedBadge: "本机已有副本",
+        gitRestore: "从 Git 恢复",
+        gitRestoring: "从 Git 恢复中…",
+        gitRestoreTitle: "从 Git 私有仓库恢复？",
+        gitRestoreNotice: "会先从远端拉取这份备份到本机，再通过 DSH 官方插件管理器恢复。之后即使删除远端备份或本机备份缓存，已安装插件仍保留。",
+        gitRestoreConfirm: "拉取并恢复",
+        gitRestoreSuccessPrefix: "已从 Git 恢复：",
+        gitDeleteRemote: "删除 Git 备份",
+        gitDeleteRemoteTitle: "删除 Git 远端备份？",
+        gitDeleteRemoteNotice: "只会从 Git 分支删除这份远端备份并推送提交；本机备份缓存和已经安装的插件不会受影响。",
+        gitDeleteRemoteConfirm: "确认删除远端备份",
+        gitDeleteRemoteSuccess: "已从 Git 删除备份：",
+        gitDeleteRemoteFailedPrefix: "删除 Git 备份失败：",
+        gitAutoPushedSuffix: " · 已推送到 Git",
+        gitSyncedSuffix: " · Git 已同步",
+        gitAutoPushFailedTitle: "本地备份已保存，但 Git 推送失败",
+        gitLastPush: "最近推送：",
+        gitErrBadRemote: "仓库地址无效。请填写 HTTPS/SSH 的 Git 地址或本机绝对路径，不要包含账号密码或 Token。",
+        gitErrRemoteCredentials: "仓库地址不能内嵌账号、密码或 Token；请改用本机 Git 凭据。",
+        gitErrBadBranch: "分支名称无效。",
+        gitErrBadProxy: "代理地址无效。支持 http://、https://、socks5:// 或 socks5h://，不要包含账号密码。",
+        gitErrProxyCredentials: "代理地址不能内嵌账号或密码；插件不保存代理凭据。",
+        gitErrNotConfigured: "尚未配置 Git 私有仓库。",
+        gitErrBadConfig: "Git 备份配置无效。",
+        gitErrNotAvailable: "找不到 git 命令，请确认本机已安装 Git。",
+        gitErrAuth: "Git 认证失败。请确认本机 Git 凭据可访问该私有仓库（如 Credential Manager、SSH key 或 gh auth）。",
+        gitErrNetwork: "无法连接 Git 远程仓库，请检查网络、代理或仓库地址。",
+        gitErrTimeout: "Git 操作超时，请检查网络后重试。",
+        gitErrPushConflict: "远端分支持续发生冲突，请稍后重试。",
+        gitErrNoBackups: "还没有可推送的本地备份。",
+        gitErrFailed: "Git 操作失败。",
+        gitErrDownload: "无法把 Git 备份下载到本机。",
+        gitErrRemoteRead: "读取 Git 远端备份目录失败。",
+        gitErrConfigInvalid: "Git 备份配置无法读取或已损坏，请重新保存配置。",
+        gitErrConfigSave: "保存 Git 备份配置失败。",
       },
       en: {
         tabLabel: "Butler",
@@ -216,14 +279,14 @@ window.__ModuleLoader__.load({
         backupAll: "Back up all",
         backupBusy: "Backing up…",
         backupsTitle: "Plugin backups",
-        backupsSubtitle: "Save installed plugin packages, versions and enabled state on this machine so deleted plugins can be restored. Sessions and model credentials are not included.",
+        backupsSubtitle: "Save installed plugin packages, versions and enabled state locally, optionally mirroring them to your private Git repository so deleted plugins can be restored. Sessions and model credentials are not included.",
         backupsRefresh: "Refresh backups",
         backupsLoading: "Reading backups…",
         backupsLoadFailed: "Could not read backups",
         backupsEmpty: "No plugin backups yet.",
         backupsEmptyHint: "Use Back up on a plugin row, or Back up all, to create your first backup.",
         backupNoPlugins: "There are no installed third-party plugins to back up.",
-        backupsLocation: "Backups stay on this machine in DSH_HOME/plugin-butler-backups and are never uploaded.",
+        backupsLocation: "Without Git configured, backups stay only in DSH_HOME/plugin-butler-backups on this machine. Once configured and pushed, snapshots are sent only to your chosen private Git remote.",
         backupSuccessPrefix: "Backed up: ",
         backupsPartialFailed: "Some plugins were not backed up",
         backupFailedPrefix: "Backup failed: ",
@@ -265,6 +328,69 @@ window.__ModuleLoader__.load({
         backupErrList: "The backup directory could not be read.",
         backupErrNetwork: "Could not reach the local backup service. Check that DSH is still running.",
         backupErrGeneric: "The operation failed. Try again.",
+        gitTitle: "Private Git repository backup",
+        gitSubtitle: "Push backup snapshots to your private Git repository and pull them back on another machine. Uses your existing Git credentials (Credential Manager, SSH key or gh auth); the plugin never stores a token.",
+        gitUnconfigured: "Not configured",
+        gitConfigured: "Configured",
+        gitRemoteLabel: "Private repository URL",
+        gitRemotePlaceholder: "https://github.com/your-account/private-repo.git",
+        gitBranchLabel: "Branch",
+        gitProxyLabel: "Proxy (optional)",
+        gitProxyPlaceholder: "http://127.0.0.1:7897",
+        gitAutoPush: "Push to Git after each local backup",
+        gitSave: "Save and test connection",
+        gitSaving: "Connecting…",
+        gitConnectOk: "Git repository connected; configuration saved.",
+        gitConnectFailed: "Git repository connection failed; configuration was saved but is not usable yet",
+        gitSaveFailed: "Could not save the Git backup configuration",
+        gitPushAll: "Push all to Git",
+        gitPushing: "Pushing…",
+        gitPushSuccess: "Pushed to Git: ",
+        gitPushUpToDate: "Git remote is already up to date: ",
+        gitPushFailed: "Git push failed: ",
+        gitRefresh: "Refresh Git backups",
+        gitRefreshing: "Reading remote…",
+        gitRemoteLoadFailed: "Could not read Git remote backups",
+        gitRemoteTitle: "Git remote backups",
+        gitRemoteEmpty: "The remote branch has no backups yet.",
+        gitRemoteEmptyHint: "Choose Push all to Git, or enable auto-push and create a new backup.",
+        gitRemoteNotLoaded: "Save and connect Git, then refresh remote backups above.",
+        gitLocalBadge: "Synced to Git",
+        gitCachedBadge: "Also cached locally",
+        gitRestore: "Restore from Git",
+        gitRestoring: "Restoring from Git…",
+        gitRestoreTitle: "Restore from the private Git repository?",
+        gitRestoreNotice: "This pulls the snapshot to local backups first, then restores it through DSH's official plugin manager. The installed plugin remains even if you later delete the remote or local backup.",
+        gitRestoreConfirm: "Pull and restore",
+        gitRestoreSuccessPrefix: "Restored from Git: ",
+        gitDeleteRemote: "Delete Git backup",
+        gitDeleteRemoteTitle: "Delete the remote Git backup?",
+        gitDeleteRemoteNotice: "Only this snapshot is deleted from the Git branch and a commit is pushed. Local backup cache and installed plugins are unaffected.",
+        gitDeleteRemoteConfirm: "Delete remote backup",
+        gitDeleteRemoteSuccess: "Deleted backup from Git: ",
+        gitDeleteRemoteFailedPrefix: "Could not delete Git backup: ",
+        gitAutoPushedSuffix: " · pushed to Git",
+        gitSyncedSuffix: " · Git up to date",
+        gitAutoPushFailedTitle: "Local backup saved, but the Git push failed",
+        gitLastPush: "Last push: ",
+        gitErrBadRemote: "Invalid repository address. Enter an HTTPS/SSH Git URL or an absolute local path without credentials or tokens.",
+        gitErrRemoteCredentials: "Do not embed credentials or tokens in the repository URL. Use your existing Git credential setup instead.",
+        gitErrBadBranch: "Invalid branch name.",
+        gitErrBadProxy: "Invalid proxy URL. Use http://, https://, socks5:// or socks5h:// without embedded credentials.",
+        gitErrProxyCredentials: "The proxy URL must not embed a username or password. The plugin does not store proxy credentials.",
+        gitErrNotConfigured: "No private Git backup repository is configured yet.",
+        gitErrBadConfig: "Invalid Git backup configuration.",
+        gitErrNotAvailable: "The git command could not be found. Make sure Git is installed on this machine.",
+        gitErrAuth: "Git authentication failed. Make sure your local Git credentials can access this private repository (Credential Manager, SSH key or gh auth).",
+        gitErrNetwork: "Could not reach the Git remote. Check the network, proxy or repository address.",
+        gitErrTimeout: "The Git operation timed out. Check the network and retry.",
+        gitErrPushConflict: "The remote branch kept changing. Try again shortly.",
+        gitErrNoBackups: "There are no local backups to push yet.",
+        gitErrFailed: "The Git operation failed.",
+        gitErrDownload: "The Git backup could not be downloaded to local backups.",
+        gitErrRemoteRead: "The remote Git backup directory could not be read.",
+        gitErrConfigInvalid: "The Git backup configuration is unreadable or damaged. Save the configuration again.",
+        gitErrConfigSave: "The Git backup configuration could not be saved.",
       },
     };
 
@@ -372,6 +498,28 @@ window.__ModuleLoader__.load({
       ".dshpb-backupStateText{display:flex;flex-direction:column;align-items:center;gap:3px;}",
       ".dshpb-backupStateTitle{color:var(--dsw-alias-label-primary);font-weight:600;}",
       ".dshpb-backupFoot{margin:0;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.65;}",
+      ".dshpb-gitPanel{padding:12px;border:.5px solid var(--dsw-alias-border-l4);border-radius:12px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:10px;}",
+      ".dshpb-gitHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;}",
+      ".dshpb-gitHeadText{flex:1;min-width:220px;}",
+      ".dshpb-gitTitle{margin:0;color:var(--dsw-alias-label-primary);font-size:13.5px;font-weight:650;line-height:1.5;}",
+      ".dshpb-gitSub{margin:3px 0 0;color:var(--dsw-alias-label-tertiary);font-size:11.5px;line-height:1.65;}",
+      ".dshpb-gitForm{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;}",
+      ".dshpb-gitField{display:flex;flex-direction:column;gap:3px;min-width:0;}",
+      ".dshpb-gitRemoteField{flex:1 1 320px;}",
+      ".dshpb-gitBranchField{flex:0 1 180px;}",
+      ".dshpb-gitProxyField{flex:0 1 200px;}",
+      ".dshpb-gitFieldLabel{color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.5;}",
+      ".dshpb-gitInput{appearance:none;box-sizing:border-box;width:100%;height:32px;padding:0 10px;border:.5px solid var(--dsw-alias-border-l4);border-radius:8px;background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;line-height:1.5;outline:none;transition:border-color .15s;}",
+      ".dshpb-gitInput::placeholder{color:var(--dsw-alias-label-tertiary);}",
+      ".dshpb-gitInput:focus-visible{border-color:var(--dsw-alias-brand-primary,#4f7dff);box-shadow:0 0 0 2px rgba(79,125,255,.15);}",
+      ".dshpb-gitAuto{display:inline-flex;align-items:center;gap:6px;height:32px;color:var(--dsw-alias-label-secondary);font-size:12px;cursor:pointer;user-select:none;white-space:nowrap;}",
+      ".dshpb-gitAuto input{width:14px;height:14px;margin:0;accent-color:var(--dsw-alias-brand-primary,#4f7dff);}",
+      ".dshpb-gitMeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.6;overflow-wrap:anywhere;}",
+      ".dshpb-gitActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}",
+      ".dshpb-gitRemoteBox{display:flex;flex-direction:column;gap:7px;padding-top:10px;border-top:.5px dashed var(--dsw-alias-border-l4);}",
+      ".dshpb-gitRemoteHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}",
+      ".dshpb-gitRemoteTitle{color:var(--dsw-alias-label-primary);font-size:12.5px;font-weight:600;line-height:1.5;}",
+      ".dshpb-gitHint{margin:0;color:var(--dsw-alias-label-tertiary);font-size:11.5px;line-height:1.6;}",
       ".dshpb-overlay{position:fixed;inset:0;z-index:2500;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.48);backdrop-filter:blur(2px);}",
       ".dshpb-dialog{width:min(470px,calc(100vw - 40px));max-height:min(620px,calc(100vh - 48px));overflow:auto;padding:20px;border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-base);box-shadow:0 18px 60px rgba(15,23,42,.28);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.6;}",
       ".dshpb-dialogTitle{margin:0 0 6px;font-size:16px;font-weight:650;line-height:1.45;}",
@@ -531,6 +679,40 @@ window.__ModuleLoader__.load({
       return "";
     }
 
+    const GIT_ERROR_KEYS = {
+      GIT_BAD_REMOTE: "gitErrBadRemote",
+      GIT_REMOTE_CREDENTIALS: "gitErrRemoteCredentials",
+      GIT_BAD_BRANCH: "gitErrBadBranch",
+      GIT_BAD_PROXY: "gitErrBadProxy",
+      GIT_PROXY_CREDENTIALS: "gitErrProxyCredentials",
+      GIT_NOT_CONFIGURED: "gitErrNotConfigured",
+      GIT_BAD_CONFIG: "gitErrBadConfig",
+      GIT_NOT_AVAILABLE: "gitErrNotAvailable",
+      GIT_AUTH_FAILED: "gitErrAuth",
+      GIT_NETWORK: "gitErrNetwork",
+      GIT_TIMEOUT: "gitErrTimeout",
+      GIT_PUSH_CONFLICT: "gitErrPushConflict",
+      NO_LOCAL_BACKUPS: "gitErrNoBackups",
+      GIT_DOWNLOAD_FAILED: "gitErrDownload",
+      GIT_REMOTE_READ_FAILED: "gitErrRemoteRead",
+      GIT_CONFIG_INVALID: "gitErrConfigInvalid",
+      GIT_CONFIG_SAVE_FAILED: "gitErrConfigSave",
+      GIT_FAILED: "gitErrFailed"
+    };
+
+    function gitErrorText(error, t) {
+      if (error === null || error === undefined) return t("gitErrFailed");
+      const code = typeof error === "object" && typeof error.code === "string" ? error.code : "";
+      if (code === "NETWORK") return t("backupErrNetwork");
+      if (code === "VERSION_CONFLICT" || code === "BACKUP_INCOMPLETE") return backupErrorText(error, t);
+      if (code !== "" && GIT_ERROR_KEYS[code] !== undefined) {
+        const base = t(GIT_ERROR_KEYS[code]);
+        const detail = typeof error.detail === "string" && error.detail.trim().length > 0 ? error.detail.trim().slice(0, 220) : "";
+        return detail.length > 0 && code !== "GIT_AUTH_FAILED" ? base + " (" + detail + ")" : base;
+      }
+      return backupErrorText(error, t);
+    }
+
     function backupTitleOf(backup, props) {
       return localized(backup && backup.plugin && backup.plugin.meta ? backup.plugin.meta.title : undefined, props.resolveText)
         || (backup && backup.plugin ? backup.plugin.name : "");
@@ -630,12 +812,22 @@ window.__ModuleLoader__.load({
       const [backupError, setBackupError] = React.useState(null);
       const [backupRefreshing, setBackupRefreshing] = React.useState(false);
       const [backupDialog, setBackupDialog] = React.useState(null);
+      const [gitInfo, setGitInfo] = React.useState({ configured: false, remote: "", branch: "plugin-butler-backups", autoPush: true, proxy: "", lastPushAt: null, lastCommit: null, lastError: null });
+      const [gitRemoteInput, setGitRemoteInput] = React.useState("");
+      const [gitBranchInput, setGitBranchInput] = React.useState("plugin-butler-backups");
+      const [gitAutoPushInput, setGitAutoPushInput] = React.useState(true);
+      const [gitProxyInput, setGitProxyInput] = React.useState("");
+      const [gitRemoteBackups, setGitRemoteBackups] = React.useState([]);
+      const [gitRemoteLoaded, setGitRemoteLoaded] = React.useState(false);
+      const [gitRemoteRefreshing, setGitRemoteRefreshing] = React.useState(false);
+      const [gitError, setGitError] = React.useState(null);
       const [query, setQuery] = React.useState("");
       const [filter, setFilter] = React.useState("all");
       const [selected, setSelected] = React.useState(() => new Set());
       const aliveRef = React.useRef(true);
       const requestSeq = React.useRef(0);
       const backupSeq = React.useRef(0);
+      const gitSeq = React.useRef(0);
 
       React.useEffect(() => {
         aliveRef.current = true;
@@ -643,6 +835,7 @@ window.__ModuleLoader__.load({
           aliveRef.current = false;
           requestSeq.current++;
           backupSeq.current++;
+          gitSeq.current++;
         };
       }, []);
 
@@ -700,6 +893,50 @@ window.__ModuleLoader__.load({
         }
       }, []);
 
+      const refreshGitRemote = React.useCallback(async (showNotice) => {
+        const seq = ++gitSeq.current;
+        setGitRemoteRefreshing(true);
+        try {
+          const answer = await callBackupApi("/plugin-butler/backups/git/list", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: "{}"
+          });
+          if (!aliveRef.current || seq !== gitSeq.current) return;
+          if (answer.git && typeof answer.git === "object") setGitInfo(answer.git);
+          setGitRemoteBackups(Array.isArray(answer.remote) ? answer.remote : []);
+          setGitRemoteLoaded(true);
+          setGitError(null);
+        } catch (error) {
+          if (!aliveRef.current || seq !== gitSeq.current) return;
+          setGitError(error);
+          if (showNotice === true) {
+            setNotice({ kind: "error", title: t("gitRemoteLoadFailed"), lines: [gitErrorText(error, t)] });
+          }
+        } finally {
+          if (aliveRef.current && seq === gitSeq.current) setGitRemoteRefreshing(false);
+        }
+      }, []);
+
+      const loadGitStatus = React.useCallback(async () => {
+        const seq = ++gitSeq.current;
+        try {
+          const answer = await callBackupApi("/plugin-butler/backups/git", { method: "GET" });
+          if (!aliveRef.current || seq !== gitSeq.current) return;
+          const info = answer.git && typeof answer.git === "object" ? answer.git : {};
+          setGitInfo(info);
+          setGitRemoteInput(typeof info.remote === "string" ? info.remote : "");
+          setGitBranchInput(typeof info.branch === "string" && info.branch.length > 0 ? info.branch : "plugin-butler-backups");
+          setGitAutoPushInput(info.autoPush !== false);
+          setGitProxyInput(typeof info.proxy === "string" ? info.proxy : "");
+          setGitError(null);
+          if (info.configured === true) void refreshGitRemote(false);
+        } catch (error) {
+          if (!aliveRef.current || seq !== gitSeq.current) return;
+          setGitError(error);
+        }
+      }, [refreshGitRemote]);
+
       React.useEffect(() => {
         let unsubscribe = () => {};
         if (typeof subscribe === "function") {
@@ -711,10 +948,11 @@ window.__ModuleLoader__.load({
         }
         void load(true);
         void loadBackups(true);
+        void loadGitStatus();
         return () => {
           try { unsubscribe(); } catch {}
         };
-      }, [load, loadBackups, subscribe]);
+      }, [load, loadBackups, loadGitStatus, subscribe]);
 
       React.useEffect(() => {
         if (!confirm && backupDialog === null) return undefined;
@@ -821,6 +1059,8 @@ window.__ModuleLoader__.load({
         setBusy({ action: "backup", names: requested });
         const succeeded = [];
         const failed = [];
+        const gitWarnings = [];
+        let gitTouched = false;
         for (const name of requested) {
           try {
             const answer = await callBackupApi("/plugin-butler/backups/create", {
@@ -829,22 +1069,38 @@ window.__ModuleLoader__.load({
               body: JSON.stringify({ name })
             });
             const version = answer.backup && answer.backup.plugin ? " v" + answer.backup.plugin.version : "";
-            succeeded.push(labels.get(name) + version);
+            const git = answer.git && typeof answer.git === "object" ? answer.git : { status: "disabled" };
+            let gitSuffix = "";
+            if (git.status === "pushed") {
+              gitSuffix = t("gitAutoPushedSuffix");
+              gitTouched = true;
+            } else if (git.status === "up-to-date") {
+              gitSuffix = t("gitSyncedSuffix");
+              gitTouched = true;
+            } else if (git.status === "failed") {
+              gitWarnings.push(labels.get(name) + " (" + name + "): " + gitErrorText(git, t));
+              gitTouched = true;
+            }
+            succeeded.push(labels.get(name) + version + gitSuffix);
           } catch (error) {
             failed.push(labels.get(name) + " (" + name + "): " + backupErrorText(error, t));
           }
         }
         if (!aliveRef.current) return;
         setBusy(null);
-        if (failed.length === 0) {
+        if (failed.length === 0 && gitWarnings.length === 0) {
           const separator = t("confirmCancel") === "Cancel" ? ", " : "、";
           setNotice({ kind: "success", text: t("backupSuccessPrefix") + succeeded.join(separator) });
+        } else if (failed.length === 0) {
+          setNotice({ kind: "error", title: t("gitAutoPushFailedTitle"), lines: [t("backupSuccessPrefix") + succeeded.join("、")].concat(gitWarnings) });
         } else {
           const lines = failed.slice();
           if (succeeded.length > 0) lines.push(t("partialSuccessPrefix") + succeeded.join("、"));
+          for (const warning of gitWarnings) lines.push(warning);
           setNotice({ kind: "error", title: t("backupsPartialFailed"), lines });
         }
         await loadBackups(false);
+        if (gitTouched) await loadGitStatus();
       };
 
       const restoreSavedBackup = async (backup) => {
@@ -901,6 +1157,138 @@ window.__ModuleLoader__.load({
         if (!aliveRef.current) return;
         setBusy(null);
         await loadBackups(false);
+      };
+
+      const saveGitSettings = async () => {
+        if (busy !== null) return;
+        setNotice(null);
+        setBusy({ action: "git-config" });
+        let answer;
+        try {
+          answer = await callBackupApi("/plugin-butler/backups/git/config", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ remote: gitRemoteInput.trim(), branch: gitBranchInput.trim(), autoPush: gitAutoPushInput, proxy: gitProxyInput.trim() })
+          });
+        } catch (error) {
+          if (!aliveRef.current) return;
+          setBusy(null);
+          setNotice({ kind: "error", title: t("gitSaveFailed"), lines: [gitErrorText(error, t)] });
+          return;
+        }
+        if (!aliveRef.current) return;
+        setBusy(null);
+        if (answer.git && typeof answer.git === "object") {
+          setGitInfo(answer.git);
+          setGitRemoteInput(typeof answer.git.remote === "string" ? answer.git.remote : "");
+          setGitBranchInput(typeof answer.git.branch === "string" ? answer.git.branch : "plugin-butler-backups");
+          setGitAutoPushInput(answer.git.autoPush !== false);
+          setGitProxyInput(typeof answer.git.proxy === "string" ? answer.git.proxy : "");
+        }
+        if (answer.connection && answer.connection.ok === true) {
+          setGitRemoteBackups(Array.isArray(answer.remote) ? answer.remote : []);
+          setGitRemoteLoaded(true);
+          setGitError(null);
+          setNotice({ kind: "success", text: t("gitConnectOk") });
+        } else {
+          const connection = answer.connection && typeof answer.connection === "object" ? answer.connection : { code: "GIT_FAILED" };
+          setGitError(connection);
+          setGitRemoteBackups([]);
+          setGitRemoteLoaded(false);
+          setNotice({ kind: "error", title: t("gitConnectFailed"), lines: [gitErrorText(connection, t)] });
+        }
+      };
+
+      const pushAllToGit = async () => {
+        if (busy !== null) return;
+        setNotice(null);
+        setBusy({ action: "git-push" });
+        let answer;
+        try {
+          answer = await callBackupApi("/plugin-butler/backups/git/push", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: "{}"
+          });
+        } catch (error) {
+          if (!aliveRef.current) return;
+          setBusy(null);
+          setGitError(error);
+          setNotice({ kind: "error", title: t("gitPushFailed"), lines: [gitErrorText(error, t)] });
+          return;
+        }
+        if (!aliveRef.current) return;
+        if (answer.git && typeof answer.git === "object") setGitInfo(answer.git);
+        const result = answer.result && typeof answer.result === "object" ? answer.result : {};
+        await refreshGitRemote(false);
+        if (!aliveRef.current) return;
+        setBusy(null);
+        if (result.status === "pushed") setNotice({ kind: "success", text: t("gitPushSuccess") + String(result.count) + " → " + result.branch });
+        else setNotice({ kind: "success", text: t("gitPushUpToDate") + result.branch });
+      };
+
+      const restoreFromGit = async (backup) => {
+        if (busy !== null || !backup) return;
+        const label = backupTitleOf(backup, props) + " v" + backup.plugin.version;
+        setBackupDialog(null);
+        setNotice(null);
+        setBusy({ action: "git-restore", id: backup.id });
+        let answer;
+        try {
+          answer = await callBackupApi("/plugin-butler/backups/git/pull", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ id: backup.id, restore: true })
+          });
+        } catch (error) {
+          if (!aliveRef.current) return;
+          setBusy(null);
+          setNotice({ kind: "error", title: t("restoreFailedPrefix") + label, lines: [gitErrorText(error, t)] });
+          await loadBackups(false);
+          await load(false);
+          return;
+        }
+        if (!aliveRef.current) return;
+        if (answer.git && typeof answer.git === "object") setGitInfo(answer.git);
+        setBusy(null);
+        const result = answer.result && typeof answer.result === "object" ? answer.result : {};
+        let text;
+        if (result.status === "already-installed") text = t("restoreAlready") + label;
+        else if (result.status === "state-restored") {
+          const enabledLabel = result.plugin && result.plugin.enabled ? t("badgeEnabled") : t("badgeDisabled");
+          text = t("restoreStateSuccessPrefix") + label + " (" + enabledLabel + ")" + backupApplicationSuffix(result.application, t);
+        } else text = t("gitRestoreSuccessPrefix") + label + backupApplicationSuffix(result.application, t);
+        setNotice({ kind: "success", text });
+        await loadBackups(false);
+        await load(false);
+      };
+
+      const removeRemoteGitBackup = async (backup) => {
+        if (busy !== null || !backup) return;
+        const label = backupTitleOf(backup, props) + " v" + backup.plugin.version;
+        setBackupDialog(null);
+        setNotice(null);
+        setBusy({ action: "git-delete", id: backup.id });
+        let answer;
+        try {
+          answer = await callBackupApi("/plugin-butler/backups/git/delete", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ id: backup.id })
+          });
+        } catch (error) {
+          if (!aliveRef.current) return;
+          setBusy(null);
+          setGitError(error);
+          setNotice({ kind: "error", title: t("gitDeleteRemoteFailedPrefix") + label, lines: [gitErrorText(error, t)] });
+          return;
+        }
+        if (!aliveRef.current) return;
+        if (answer.git && typeof answer.git === "object") setGitInfo(answer.git);
+        await refreshGitRemote(false);
+        if (!aliveRef.current) return;
+        setBusy(null);
+        setNotice({ kind: "success", text: t("gitDeleteRemoteSuccess") + label });
       };
 
       const removableCount = bundles.filter(canRemove).length;
@@ -981,7 +1369,7 @@ window.__ModuleLoader__.load({
         h("div", { className: "dshpb-search" }, h("span", { dangerouslySetInnerHTML: { __html: ICON_SEARCH } }), h("input", { type: "search", className: "dshpb-input", value: query, onChange: (event) => setQuery(event.target.value), placeholder: t("searchPlaceholder"), "aria-label": t("searchAria"), autoComplete: "off", spellCheck: false })),
         h("div", { className: "dshpb-filters", role: "group", "aria-label": t("filterAll") }, filterOptions.map(([key, label]) => h("button", { key, type: "button", className: "dshpb-filter", "aria-pressed": filter === key, onClick: () => setFilter(key) }, t(label)))),
         h("span", { className: "dshpb-spacer" }),
-        h("button", { type: "button", className: "dshpb-btn dshpb-btnRefresh" + (refreshing ? " dshpb-spinning" : ""), onClick: () => { void load(false); void loadBackups(false); }, disabled: refreshing || busy !== null, "aria-label": t("refresh"), title: t("refresh") }, h("span", { dangerouslySetInnerHTML: { __html: ICON_REFRESH } }), t("refresh")),
+        h("button", { type: "button", className: "dshpb-btn dshpb-btnRefresh" + (refreshing ? " dshpb-spinning" : ""), onClick: () => { void load(false); void loadBackups(false); void loadGitStatus(); }, disabled: refreshing || busy !== null, "aria-label": t("refresh"), title: t("refresh") }, h("span", { dangerouslySetInnerHTML: { __html: ICON_REFRESH } }), t("refresh")),
         h("button", { type: "button", className: "dshpb-btn", "data-action": "backup-all", disabled: backupableCount === 0 || busy !== null, title: backupableCount === 0 ? t("backupNoPlugins") : undefined, onClick: () => { void backupPlugins(bundles.filter(canBackup).map((bundle) => bundle.name)); } }, h("span", { dangerouslySetInnerHTML: { __html: ICON_BACKUP } }), t("backupAll") + (backupableCount > 0 ? " (" + backupableCount + ")" : "")),
         h("button", { type: "button", className: "dshpb-btn dshpb-btnDanger", disabled: selected.size === 0 || busy !== null, "aria-label": t("deleteSelectedAria"), "data-action": "remove-selected", onClick: () => setConfirm(Array.from(selected)) }, h("span", { dangerouslySetInnerHTML: { __html: ICON_TRASH } }), t("deleteSelected") + (selected.size > 0 ? " (" + selected.size + ")" : ""))
       );
@@ -1087,6 +1475,7 @@ window.__ModuleLoader__.load({
           }
         }
         const stateMatches = stateKey === "same" && installed && installed.enabled === backup.plugin.enabled;
+        const syncedToGit = gitRemoteLoaded && gitRemoteBackups.some((remote) => remote && remote.id === backup.id);
         const restoreBusy = busy !== null && busy.action === "restore" && busy.id === backup.id;
         const deleteBusy = busy !== null && busy.action === "deleteBackup" && busy.id === backup.id;
         const restoreDisabled = busy !== null || stateKey === "conflict" || Boolean(stateMatches);
@@ -1104,7 +1493,8 @@ window.__ModuleLoader__.load({
               { className: "dshpb-backupTop" },
               h("span", { className: "dshpb-backupName" }, title),
               h(Badge, { tone: backup.plugin.enabled ? "Ok" : "" }, backup.plugin.enabled ? t("badgeEnabled") : t("badgeDisabled")),
-              h(Badge, { tone: stateTone }, stateLabel)
+              h(Badge, { tone: stateTone }, stateLabel),
+              syncedToGit ? h(Badge, { tone: "Brand" }, t("gitLocalBadge")) : null
             ),
             h(
               "div",
@@ -1167,6 +1557,217 @@ window.__ModuleLoader__.load({
         backupBody = h("ul", { className: "dshpb-backupList", role: "list" }, backupItems);
       }
 
+      const gitRemoteItems = gitRemoteBackups.map((backup) => {
+        if (!backup || !backup.plugin || typeof backup.plugin.name !== "string") return null;
+        const title = backupTitleOf(backup, props);
+        const installed = bundles.find((candidate) => candidate.installed === true && candidate.name === backup.plugin.name);
+        let stateTone = "";
+        let stateLabel = t("backupStateMissing");
+        let conflict = false;
+        if (installed) {
+          if (installed.version === backup.plugin.version) {
+            stateTone = "Ok";
+            stateLabel = t("backupStateInstalled");
+          } else {
+            conflict = true;
+            stateTone = "Warn";
+            stateLabel = t("backupStateConflict") + (installed.version ? " v" + installed.version : "");
+          }
+        }
+        const restoreBusy = busy !== null && busy.action === "git-restore" && busy.id === backup.id;
+        const deleteBusy = busy !== null && busy.action === "git-delete" && busy.id === backup.id;
+        const cachedLocally = backups.some((local) => local && local.id === backup.id);
+        return h(
+          "li",
+          { key: "git-" + backup.id, className: "dshpb-backupItem", "data-dshpb-git-backup": backup.id, "data-plugin-name": backup.plugin.name, "data-backup-id": backup.id },
+          h(
+            "div",
+            { className: "dshpb-backupMain" },
+            h(
+              "div",
+              { className: "dshpb-backupTop" },
+              h("span", { className: "dshpb-backupName" }, title),
+              h(Badge, { tone: backup.plugin.enabled ? "Ok" : "" }, backup.plugin.enabled ? t("badgeEnabled") : t("badgeDisabled")),
+              h(Badge, { tone: stateTone }, stateLabel),
+              cachedLocally ? h(Badge, { tone: "Brand" }, t("gitCachedBadge")) : null
+            ),
+            h(
+              "div",
+              { className: "dshpb-backupMeta" },
+              h("span", { className: "dshpb-pkgName" }, backup.plugin.name),
+              h("span", { className: "dshpb-dot" }),
+              h("span", null, "v" + backup.plugin.version),
+              h("span", { className: "dshpb-dot" }),
+              h("span", null, formatBackupTime(backup.createdAt)),
+              typeof backup.sizeBytes === "number" ? h("span", { className: "dshpb-dot" }) : null,
+              typeof backup.sizeBytes === "number" ? h("span", null, formatBytes(backup.sizeBytes)) : null
+            )
+          ),
+          h(
+            "div",
+            { className: "dshpb-backupActions" },
+            h("button", {
+              type: "button",
+              className: "dshpb-btn",
+              "data-action": "git-restore-backup",
+              "data-backup-id": backup.id,
+              title: conflict ? t("backupConflictHint") : undefined,
+              disabled: busy !== null || conflict,
+              onClick: () => { setNotice(null); setBackupDialog({ kind: "restore-git", id: backup.id }); }
+            }, restoreBusy ? t("gitRestoring") : t("gitRestore")),
+            h("button", {
+              type: "button",
+              className: "dshpb-btn dshpb-btnDanger",
+              "data-action": "git-delete-backup",
+              "data-backup-id": backup.id,
+              disabled: busy !== null,
+              onClick: () => { setNotice(null); setBackupDialog({ kind: "delete-git", id: backup.id }); }
+            }, deleteBusy ? t("deleteBackupBusy") : t("gitDeleteRemote"))
+          )
+        );
+      }).filter(Boolean);
+
+      const gitBusySave = busy !== null && busy.action === "git-config";
+      const gitBusyPush = busy !== null && busy.action === "git-push";
+      const gitInlineError = gitError !== null ? gitErrorText(gitError, t) : (gitInfo.lastError ? gitInfo.lastError : "");
+      let gitRemoteBody;
+      if (gitRemoteRefreshing && !gitRemoteLoaded) {
+        gitRemoteBody = h("p", { className: "dshpb-gitHint" }, t("gitRefreshing"));
+      } else if (!gitRemoteLoaded) {
+        gitRemoteBody = h("p", { className: "dshpb-gitHint" }, t("gitRemoteNotLoaded"));
+      } else if (gitRemoteItems.length === 0) {
+        gitRemoteBody = h(
+          "div",
+          { className: "dshpb-backupState" },
+          h("div", { className: "dshpb-backupStateText" }, h("div", { className: "dshpb-backupStateTitle" }, t("gitRemoteEmpty")), h("div", null, t("gitRemoteEmptyHint")))
+        );
+      } else {
+        gitRemoteBody = h("ul", { className: "dshpb-backupList", "data-dshpb-git-remotes": "", role: "list" }, gitRemoteItems);
+      }
+
+      const gitPanel = h(
+        "div",
+        { className: "dshpb-gitPanel", "data-dshpb-git": "" },
+        h(
+          "div",
+          { className: "dshpb-gitHead" },
+          h(
+            "div",
+            { className: "dshpb-gitHeadText" },
+            h("h4", { className: "dshpb-gitTitle" }, t("gitTitle")),
+            h("p", { className: "dshpb-gitSub" }, t("gitSubtitle"))
+          ),
+          h(Badge, { tone: gitInfo.configured ? "Ok" : "" }, gitInfo.configured ? t("gitConfigured") : t("gitUnconfigured"))
+        ),
+        h(
+          "div",
+          { className: "dshpb-gitForm" },
+          h(
+            "label",
+            { className: "dshpb-gitField dshpb-gitRemoteField" },
+            h("span", { className: "dshpb-gitFieldLabel" }, t("gitRemoteLabel")),
+            h("input", {
+              type: "text",
+              className: "dshpb-gitInput",
+              "data-git-field": "remote",
+              value: gitRemoteInput,
+              placeholder: t("gitRemotePlaceholder"),
+              autoComplete: "off",
+              spellCheck: false,
+              disabled: busy !== null,
+              onChange: (event) => setGitRemoteInput(event.target.value)
+            })
+          ),
+          h(
+            "label",
+            { className: "dshpb-gitField dshpb-gitBranchField" },
+            h("span", { className: "dshpb-gitFieldLabel" }, t("gitBranchLabel")),
+            h("input", {
+              type: "text",
+              className: "dshpb-gitInput",
+              "data-git-field": "branch",
+              value: gitBranchInput,
+              autoComplete: "off",
+              spellCheck: false,
+              disabled: busy !== null,
+              onChange: (event) => setGitBranchInput(event.target.value)
+            })
+          ),
+          h(
+            "label",
+            { className: "dshpb-gitField dshpb-gitProxyField" },
+            h("span", { className: "dshpb-gitFieldLabel" }, t("gitProxyLabel")),
+            h("input", {
+              type: "text",
+              className: "dshpb-gitInput",
+              "data-git-field": "proxy",
+              value: gitProxyInput,
+              placeholder: t("gitProxyPlaceholder"),
+              autoComplete: "off",
+              spellCheck: false,
+              disabled: busy !== null,
+              onChange: (event) => setGitProxyInput(event.target.value)
+            })
+          ),
+          h(
+            "label",
+            { className: "dshpb-gitAuto" },
+            h("input", { type: "checkbox", "data-git-field": "autoPush", checked: gitAutoPushInput, disabled: busy !== null, onChange: (event) => setGitAutoPushInput(event.target.checked) }),
+            t("gitAutoPush")
+          ),
+          h("button", {
+            type: "button",
+            className: "dshpb-btn dshpb-btnPrimary",
+            "data-action": "git-save",
+            disabled: busy !== null || gitRemoteInput.trim() === "" || gitBranchInput.trim() === "",
+            onClick: () => { void saveGitSettings(); }
+          }, gitBusySave ? t("gitSaving") : t("gitSave"))
+        ),
+        gitInlineError ? h(
+          "div",
+          { className: "dshpb-notice dshpb-noticeError", role: "alert", "data-dshpb-git-error": "" },
+          h("div", { className: "dshpb-noticeBody" }, gitInlineError)
+        ) : null,
+        gitInfo.configured && gitInfo.lastPushAt ? h(
+          "div",
+          { className: "dshpb-gitMeta" },
+          h("span", null, t("gitLastPush") + formatBackupTime(gitInfo.lastPushAt)),
+          gitInfo.lastCommit ? h("span", { className: "dshpb-dot" }) : null,
+          gitInfo.lastCommit ? h("span", { className: "dshpb-pkgName" }, gitInfo.lastCommit.slice(0, 12)) : null,
+          gitInfo.branch ? h("span", { className: "dshpb-dot" }) : null,
+          gitInfo.branch ? h("span", null, gitInfo.branch) : null
+        ) : null,
+        h(
+          "div",
+          { className: "dshpb-gitActions" },
+          h("button", {
+            type: "button",
+            className: "dshpb-btn",
+            "data-action": "git-push-all",
+            disabled: busy !== null || !gitInfo.configured || backups.length === 0 || gitRemoteRefreshing,
+            title: !gitInfo.configured ? t("gitErrNotConfigured") : backups.length === 0 ? t("gitErrNoBackups") : undefined,
+            onClick: () => { void pushAllToGit(); }
+          }, h("span", { dangerouslySetInnerHTML: { __html: ICON_BACKUP } }), gitBusyPush ? t("gitPushing") : t("gitPushAll") + (backups.length > 0 ? " (" + backups.length + ")" : "")),
+          h("button", {
+            type: "button",
+            className: "dshpb-btn dshpb-btnRefresh" + (gitRemoteRefreshing ? " dshpb-spinning" : ""),
+            "data-action": "git-refresh",
+            disabled: busy !== null || !gitInfo.configured || gitRemoteRefreshing,
+            onClick: () => { void refreshGitRemote(true); }
+          }, h("span", { dangerouslySetInnerHTML: { __html: ICON_REFRESH } }), gitRemoteRefreshing ? t("gitRefreshing") : t("gitRefresh"))
+        ),
+        gitInfo.configured ? h(
+          "div",
+          { className: "dshpb-gitRemoteBox", "data-dshpb-git-remote": "" },
+          h(
+            "div",
+            { className: "dshpb-gitRemoteHead" },
+            h("span", { className: "dshpb-gitRemoteTitle" }, t("gitRemoteTitle") + (gitRemoteLoaded ? " (" + gitRemoteBackups.length + ")" : ""))
+          ),
+          gitRemoteBody
+        ) : null
+      );
+
       const backupsSection = h(
         "section",
         { className: "dshpb-backups", "data-dshpb-backups": "", "aria-label": t("backupsTitle") },
@@ -1191,6 +1792,7 @@ window.__ModuleLoader__.load({
             }, h("span", { dangerouslySetInnerHTML: { __html: ICON_REFRESH } }), t("backupsRefresh"))
           )
         ),
+        gitPanel,
         backupBody,
         h("p", { className: "dshpb-backupFoot" }, t("backupsLocation"))
       );
@@ -1218,17 +1820,25 @@ window.__ModuleLoader__.load({
         )
       ) : null;
 
+      const gitDialog = backupDialog !== null && (backupDialog.kind === "restore-git" || backupDialog.kind === "delete-git");
       const pendingBackup = backupDialog !== null && typeof backupDialog.id === "string"
-        ? backups.find((backup) => backup && backup.id === backupDialog.id)
+        ? (gitDialog ? gitRemoteBackups : backups).find((backup) => backup && backup.id === backupDialog.id)
         : undefined;
+      const isRestoreDialog = backupDialog !== null && (backupDialog.kind === "restore" || backupDialog.kind === "restore-git");
+      const dialogTitle = backupDialog === null ? "" : backupDialog.kind === "restore" ? t("restoreTitle")
+        : backupDialog.kind === "restore-git" ? t("gitRestoreTitle")
+          : backupDialog.kind === "delete-git" ? t("gitDeleteRemoteTitle") : t("deleteBackupTitle");
+      const dialogNote = backupDialog === null ? "" : backupDialog.kind === "restore" ? t("restoreNotice")
+        : backupDialog.kind === "restore-git" ? t("gitRestoreNotice")
+          : backupDialog.kind === "delete-git" ? t("gitDeleteRemoteNotice") : t("deleteBackupNotice");
       const backupDialogNode = backupDialog !== null && pendingBackup !== undefined ? h(
         "div",
         { className: "dshpb-overlay", onMouseDown: (event) => { if (event.target === event.currentTarget && busy === null) setBackupDialog(null); } },
         h(
           "div",
           { className: "dshpb-dialog", role: "dialog", "aria-modal": "true", "aria-labelledby": "dshpb-backup-dialog-title", "data-dshpb-backup-dialog": backupDialog.kind },
-          h("h3", { className: "dshpb-dialogTitle", id: "dshpb-backup-dialog-title" }, backupDialog.kind === "restore" ? t("restoreTitle") : t("deleteBackupTitle")),
-          backupDialog.kind === "restore" ? h("p", { className: "dshpb-dialogText" }, t("restoreIntro")) : null,
+          h("h3", { className: "dshpb-dialogTitle", id: "dshpb-backup-dialog-title" }, dialogTitle),
+          isRestoreDialog ? h("p", { className: "dshpb-dialogText" }, t("restoreIntro")) : null,
           h(
             "ul",
             { className: "dshpb-confirmList" },
@@ -1239,28 +1849,34 @@ window.__ModuleLoader__.load({
               h("code", null, pendingBackup.plugin.name + " · " + formatBackupTime(pendingBackup.createdAt))
             )
           ),
-          h("p", { className: "dshpb-dialogNote" }, backupDialog.kind === "restore" ? t("restoreNotice") : t("deleteBackupNotice")),
+          h("p", { className: "dshpb-dialogNote" }, dialogNote),
           h(
             "div",
             { className: "dshpb-dialogActions" },
             h("button", { type: "button", className: "dshpb-btn", autoFocus: true, disabled: busy !== null, onClick: () => setBackupDialog(null), "data-dialog-action": "cancel-backup" }, t("confirmCancel")),
             h("button", {
               type: "button",
-              className: "dshpb-btn " + (backupDialog.kind === "restore" ? "dshpb-btnPrimary" : "dshpb-btnDangerSolid"),
+              className: "dshpb-btn " + (isRestoreDialog ? "dshpb-btnPrimary" : "dshpb-btnDangerSolid"),
               disabled: busy !== null,
               onClick: () => {
                 if (backupDialog.kind === "restore") void restoreSavedBackup(pendingBackup);
+                else if (backupDialog.kind === "restore-git") void restoreFromGit(pendingBackup);
+                else if (backupDialog.kind === "delete-git") void removeRemoteGitBackup(pendingBackup);
                 else void removeSavedBackup(pendingBackup);
               },
-              "data-dialog-action": backupDialog.kind === "restore" ? "confirm-restore" : "confirm-delete-backup"
-            }, backupDialog.kind === "restore" ? (busy !== null && busy.action === "restore" ? t("restoring") : t("restoreConfirm")) : t("deleteBackupConfirm"))
+              "data-dialog-action": backupDialog.kind === "restore" ? "confirm-restore"
+                : backupDialog.kind === "restore-git" ? "confirm-git-restore"
+                  : backupDialog.kind === "delete-git" ? "confirm-git-delete" : "confirm-delete-backup"
+            }, backupDialog.kind === "restore" ? (busy !== null && busy.action === "restore" ? t("restoring") : t("restoreConfirm"))
+              : backupDialog.kind === "restore-git" ? t("gitRestoreConfirm")
+                : backupDialog.kind === "delete-git" ? t("gitDeleteRemoteConfirm") : t("deleteBackupConfirm"))
           )
         )
       ) : null;
 
       return h(
         "div",
-        { className: "dshpb-root", "data-dshpb-root": "", "aria-busy": busy !== null || refreshing || backupRefreshing ? "true" : "false" },
+        { className: "dshpb-root", "data-dshpb-root": "", "aria-busy": busy !== null || refreshing || backupRefreshing || gitRemoteRefreshing ? "true" : "false" },
         header,
         toolbar,
         noticeNodes,

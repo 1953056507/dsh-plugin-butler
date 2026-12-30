@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Plugin Butler",
-    "description": "Review, enable, disable, back up, restore, and remove installed plugins from a dedicated Plugins-page tab, with batch cleanup.",
+    "description": "Review, enable, disable, back up and restore installed plugins from a dedicated Plugins-page tab, with private Git repository backup and batch cleanup.",
     "detail": "README.en.md"
   }
 }

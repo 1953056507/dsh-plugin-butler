@@ -2,9 +2,9 @@
 
 English | [简体中文](README.md)
 
-**A dedicated management tab for the DeepSeek Harness (DSH) Plugins page: see what is installed, enable or disable it, back it up and restore it, and remove one or several plugins with a clear confirmation flow.**
+**A dedicated management tab for the DeepSeek Harness (DSH) Plugins page: see what is installed, enable or disable it, back it up locally or to a private Git repository, restore it, and remove one or several plugins with a clear confirmation flow.**
 
-Version **1.2.0**, supporting **DSH 0.3.0-rc.4 and 0.4.0-rc.1** (`engines.dsh`: `>=0.3.0-rc.4 <0.5.0-0`); the 1.2.0 backup/restore feature is verified on **DSH 0.4.0-rc.1**.
+Version **1.3.0**, supporting **DSH 0.3.0-rc.4 and 0.4.0-rc.1** (`engines.dsh`: `>=0.3.0-rc.4 <0.5.0-0`); the 1.3.0 local and private-Git backup/restore feature is verified on **DSH 0.4.0-rc.1**.
 
 ![Plugin Butler in an isolated test profile](docs/butler-overview.png)
 
@@ -14,7 +14,7 @@ GitHub repository: <https://github.com/1953056507/dsh-plugin-butler>
 
 ### Requirements
 
-- DeepSeek Harness Desktop **0.3.x or 0.4.x** (listing/enable/disable/remove 1.0.0 tested on 0.3.0-rc.4; 1.2.0 listing, backup/restore, enable/disable and removal tested on 0.4.0-rc.1; 0.5 and later are not yet supported).
+- DeepSeek Harness Desktop **0.3.x or 0.4.x** (listing/enable/disable/remove 1.0.0 tested on 0.3.0-rc.4; 1.3.0 backups, private-Git push/pull restore, enable/disable and removal tested on 0.4.0-rc.1; 0.5 and later are not yet supported).
 - Access to GitHub. DSH's bundled pnpm/Node installs and hot-loads the plugin; no separate `npm install` is required.
 
 ### Option A — install from the DSH Plugins page (recommended)
@@ -31,7 +31,7 @@ GitHub repository: <https://github.com/1953056507/dsh-plugin-butler>
 5. If the new tab does not appear yet, press `F5`. The Plugins page should now show the **Butler** tab. DSH 0.4 labels its own tab **My plugins** (Chinese UI: **我的**); DSH 0.3 uses **Installed** (Chinese UI: **已安装**).
 6. Select **Butler** (the Chinese UI labels it **插件管家**). Seeing the installed-plugin list means installation succeeded.
 
-> DSH displays its third-party plugin trust notice during installation. This plugin reads only DSH's public plugin metadata and performs enable/disable/remove/restore through DSH's official plugin manager. Listing and local backup operations make no network requests themselves; when restoring a plugin whose external dependencies are not in the local pnpm cache, the official plugin manager may contact package registries according to pnpm's normal rules.
+> DSH displays its third-party plugin trust notice during installation. This plugin reads only DSH's public plugin metadata and performs enable/disable/remove/restore through DSH's official plugin manager. Listing and local backups make no network requests themselves. After you configure a private Git repository, the local `git` executable contacts only the remote you entered when you choose **Save and test connection**, **Push all to Git**, **Refresh Git backups**, **Restore from Git**, or enable auto-push. When restoring a plugin whose external dependencies are not in the local pnpm cache, the official plugin manager may contact package registries according to pnpm's normal rules.
 
 ### Option B — install with the DSH CLI
 
@@ -80,6 +80,8 @@ The tab is contributed through DSH's official `plugins.tab` slot. Disabling or r
 - **Back up one plugin / all**: **Back up** on a plugin row saves that plugin's installed package, version and current enabled/disabled state locally. **Back up all (N)** snapshots every backupable third-party plugin in sequence. Plugin Butler itself and DSH built-in/official bundles are excluded.
 - **Restore**: each backup has **Restore**. A missing plugin is installed from the local backup; an installed matching version only has its saved enabled state synchronized; an exact matching version and state disables Restore; a different installed version is refused instead of overwritten.
 - **Delete backup**: removes only the local snapshot. Installed plugins and their configuration are unaffected.
+- **Private Git repository backup**: the **Private Git repository backup** card accepts a private repository URL and branch. It uses the machine's existing Git credentials and never stores a token. Auto-push after each local backup can be enabled, or **Push all to Git** can be triggered manually.
+- **Git remote backups**: the card lists snapshots on the remote branch. **Restore from Git** downloads to local backups first and restores through the official manager. **Delete Git backup** removes only the remote snapshot and pushes a commit.
 - **Protection**: Plugin Butler cannot disable, back up, or delete itself from this tab. Built-in, installation-owned and other protected bundles have the relevant controls disabled with an explanation.
 
 ## What deletion does
@@ -93,11 +95,11 @@ Plugin Butler never edits profile files or calls `rm` on its own. It delegates e
 
 It does **not** delete sessions, workspaces, model credentials or other user data, and it does **not** remove local `link:` plugin source folders. For a local link dependency, pnpm may leave an unreferenced symbolic link under the profile's `node_modules` after the dependency is removed; DSH no longer lists, selects or loads it, and the source folder is kept.
 
-## Plugin backup and restore (1.2.0)
+## Local plugin backup and restore (1.2.0+)
 
 Plugin Butler's **Plugin backups** area keeps local snapshots of installed plugins:
 
-- **Location and format**: `DSH_HOME/plugin-butler-backups/<backup-id>/` contains `backup.json` (package name, version, saved enabled state, creation time, size) and `package/` with the installed plugin's package files. Nothing is uploaded.
+- **Location and format**: `DSH_HOME/plugin-butler-backups/<backup-id>/` contains `backup.json` (package name, version, saved enabled state, creation time, size) and `package/` with the installed plugin's package files. By default snapshots stay local; when a private Git repository is configured, the 1.3.0 Git backup card mirrors them to that remote.
 - **What is included**: the third-party plugin's own package files, version and enabled/disabled state. Copying excludes `.git`, `node_modules` and `.DS_Store`. Sessions, workspaces, model credentials, profile configuration (`cordis.patch.yml`), plugin runtime data and external dependency `node_modules` are not included.
 - **Scope**: only external bundles installed in the current profile (`installed: true`). `dsh-plugin-butler` itself and `@deepseek-ai/dsh-*` built-in/official bundles cannot be backed up here; keep Butler's source checkout or GitHub repository separately.
 - **State labels**: every backup shows the saved version, enabled state, time and size, plus **Currently installed**, **Not installed**, or **Another version installed**. Restore is disabled when the current version and enabled state already match.
@@ -105,6 +107,22 @@ Plugin Butler's **Plugin backups** area keeps local snapshots of installed plugi
 - **Restoring an installed matching version**: existing program files are not overwritten; the host only calls official `setBundleEnabled` to synchronize the saved enabled state. If version and state already match, it returns a no-op.
 - **Version-conflict protection**: if another version of the same package is installed, the API returns `VERSION_CONFLICT` without uninstalling or overwriting it. Delete the current version in the plugin list first, then restore the older backup. Restoring never removes other plugins added later.
 - **Validation and cleanup**: backup IDs accept only letters, digits and hyphens. Restore validates backup metadata and the backed-up `package/package.json` name/version before building the archive; deleting a backup asks for confirmation. Because `.git`/`node_modules` are not copied, restoring a package's external dependencies may rely on the local pnpm cache or package registries.
+
+## Private Git repository backup (1.3.0)
+
+Use the **Private Git repository backup** card inside the Plugin backups area:
+
+1. **Prepare a private repository**: any Git host or self-hosted bare repository works (private GitHub repository, Gitea, GitLab, or SSH-reachable repo). The plugin uses only the URL and branch you give it; it does not create remote repositories.
+2. **Local credentials**: first make sure the machine's Git setup can access that private repository (Git Credential Manager, SSH key / `~/.ssh/config`, or `gh auth`). The host runs `git` with `GIT_TERMINAL_PROMPT=0` and `GCM_INTERACTIVE=never`, so missing credentials fail clearly instead of hanging on a prompt. The plugin never stores usernames, passwords, tokens or private keys.
+3. **Fill and test**: enter the **Private repository URL** (HTTPS/SSH Git URL, or an absolute local bare-repository path for testing), **Branch** (default `plugin-butler-backups`) and an optional **Proxy** such as `http://127.0.0.1:7897`. The proxy is injected as `HTTPS_PROXY`/`HTTP_PROXY` only into that Git child process; system and global Git configuration are untouched. Choose whether to **push to Git after each local backup**, then select **Save and test connection**. URLs must not embed `user:password@`, tokens or query credentials; plaintext `http://` and `git://` destinations and proxies with embedded credentials are rejected (`file://` or absolute local paths are accepted for local tests). Configuration lives in `DSH_HOME/plugin-butler-backups/git-config.json` and contains only `remote`, `branch`, `autoPush` and `proxy`, never credentials.
+4. **Auto-push**: when enabled, every successful local backup (row **Back up** or **Back up all**) also mirrors the new snapshot to Git. A push failure never rolls back the local backup; the UI distinguishes “local saved, Git failed”, and you can fix credentials/network and use **Push all to Git** later.
+5. **Manual push and dedupe**: **Push all to Git (N)** merges every valid local snapshot into the remote branch; remote-only older snapshots are never deleted. Pushing identical content again reports up-to-date without creating a commit.
+6. **Remote browsing and restore**: **Git remote backups (N)** lists snapshots in the branch. **Restore from Git** first downloads the snapshot into local backups if needed, then restores through DSH's official plugin manager with exactly the same rules as local Restore (missing plugin installed with saved enabled state; matching version only synchronizes state; different version refused). After restore, deleting the remote or local backup does not uninstall the plugin.
+7. **Delete remote backup**: after confirmation, **Delete Git backup** removes that snapshot from the backup branch and pushes a commit. A local backup with the same ID and installed plugins are unaffected.
+
+**Remote layout**: the backup branch contains `plugin-butler-backups/<backup-id>/backup.json` and `plugin-butler-backups/<backup-id>/package/...`. Every snapshot is a normal Git commit, so history is browsable. The plugin writes only inside that directory and leaves other files on the branch alone. Push never uses `--force`; on a non-fast-forward rejection it re-fetches, reapplies the requested snapshots and retries up to 3 times before reporting a conflict.
+
+**Cache**: `DSH_HOME/plugin-butler-backups/.git-work` is a dedicated working clone (never a project repository) configured with `core.autocrlf=false` and fixed commit identity `plugin-butler <plugin-butler@localhost>`, so global Git configuration is unchanged. `.git-status.json` stores the last push time/commit and a redacted error. Snapshots may contain third-party plugin code: keep the repository private and its branch writable only by you.
 
 ## Safety
 
@@ -114,7 +132,8 @@ Plugin Butler's **Plugin backups** area keeps local snapshots of installed plugi
 - Mutations are serialized: while an operation runs, conflicting buttons are disabled.
 - Errors are shown explicitly; partial batch results list both failures and successful removals.
 - Backup endpoints are host routes under DSH Web's default authentication, accept JSON bodies up to 16 KB, and allow plugin names only from the current official `listBundles` result rather than arbitrary paths. Backup/restore/delete are serialized. Butler, built-in plugins, model credentials, sessions and plugin configuration are not backed up. Restore goes through DSH's official manager and checks expected name/version.
-- The UI reads only plugin metadata, does not inspect credentials or session content, and backup files never leave the machine.
+- Git operations spawn `git` directly with an argument array (no shell), require `git` on PATH, and reject leading-dash/option-like URLs, invalid branch names, embedded credentials in URLs or proxies, non-HTTP(S)/SOCKS proxies and plaintext HTTP/Git protocols. Terminal and GCM prompts are disabled. The optional proxy is injected only into the Git child environment. Error output replaces the remote URL and redacts common token shapes. No global Git config is edited and pushes are never forced. Remote reads are limited to valid snapshot directories under `plugin-butler-backups/`. Git credentials remain owned by the system Credential Manager, SSH agent or gh, never by plugin configuration.
+- The UI reads only plugin metadata and does not inspect credentials or session content. Backup data leaves the machine only when you configure a Git remote and trigger a push/test/refresh/restore (or enable auto-push).
 
 ## Implementation
 
@@ -123,11 +142,25 @@ Plugin Butler's **Plugin backups** area keeps local snapshots of installed plugi
 - Remote calls: `listBundles({})`, `setBundleEnabled(name, enabled)`, `removeBundle(name)`; event: `plugin-manager/changed`.
 - Host half: `index.js` injects `webServer`, `pluginManager`, `profileContext` and registers authenticated same-origin backup routes; `backup.js` stores snapshots and restores through the official manager. Browser mutations still use the official `pluginManager` Remote.
 - Backup routes: `GET /plugin-butler/backups`; `POST /plugin-butler/backups/create {name}`; `POST /plugin-butler/backups/restore {id}`; `POST /plugin-butler/backups/delete {id}`.
+- Git backup routes: `GET /plugin-butler/backups/git` (config/status); `POST .../git/config {remote,branch,autoPush,proxy?}`; `POST .../git/push {id?}`; `POST .../git/list`; `POST .../git/pull {id,restore?}`; `POST .../git/delete {id}`.
+- Git implementation: invokes the local `git` executable for `ls-remote` / `fetch` / `checkout` / `commit` / `push`. Every child uses `-c http.version=HTTP/1.1 -c http.postBuffer=524288000` and, when configured, receives `HTTPS_PROXY`/`HTTP_PROXY` in its own environment only; system and global Git configuration are untouched. The default branch name `plugin-butler-backups` is independent of public plugin source branches. Remote snapshots live under `plugin-butler-backups/<id>/`; the dedicated cache is `DSH_HOME/plugin-butler-backups/.git-work`.
 - Restore uses `ctx.pluginManager.installBundle(tgz, {enabled, expected})` or `setBundleEnabled`; it does not hand-edit profile `package.json`. Per-profile restore archives stay under `.plugin-butler-restored/`.
 - No runtime imports of `@deepseek-ai/*`; only the shared browser `react` module is required.
 - The list contains externally installed bundles from the current profile (`installed: true` or `availability: "profile"`). DSH core infrastructure under `@deepseek-ai/dsh-*` and installation-shipped optional bundles stay on DSH's own Installed / Experimental page.
 
 ## Verification
+
+### 1.3.0 private Git repository backups (DSH 0.4.0-rc.1, isolated environment + real machine)
+
+- An isolated bare Git repository simulated a private remote. Through the real UI: unconfigured state → enter URL/branch/auto-push → save and test connection (empty branch succeeds) → saved config contains only `remote/branch/autoPush/proxy`, with no token or password. Credential-bearing `user:secret@` URLs, invalid branch names, proxies with embedded credentials and non-HTTP(S)/SOCKS proxy schemes were rejected by the API with 400.
+- **Back up all (3)** auto-pushed three snapshots to the remote branch, each with `backup.json` and `package/...`; the first three commits were created, fixture A's disabled state was preserved, and every local item gained **Synced to Git**. Pushing again returned up-to-date with no new commit.
+- The remote list showed **Git remote backups (N)** and per-item state. Cancelling remote deletion changed nothing; confirming removed that remote snapshot and pushed one new commit, while local backups, cached remote list and installed plugin stayed usable and the local item lost **Synced to Git**.
+- **Git-only restore**: after deleting disabled plugin A and its local backup, the remote item showed **Not installed**. **Restore from Git** returned `restored / applied`, `enabled:false`, correct version; A returned to the plugin list still disabled, local backup cache was recreated, and no new remote commit was made.
+- With auto-push disabled, a new backup stayed local-only until **Push all to Git** synced it and updated the badge; another push was a no-op.
+- An intentionally missing remote made connection testing fail; creating another local backup still succeeded locally and the UI reported “Local backup saved, but the Git push failed”. The real remote and its commit count were untouched; restoring the valid URL reconnected and allowed a manual push.
+- The only browser console resource error came from the intentionally invalid test remote's background refresh (HTTP 500). All normal, auto-push, restore and recovery flows produced zero console/page errors.
+- **Real machine (Windows, DSH 0.4.0-rc.1)**: after deploying 1.3.0, the real plugin UI was configured with the dedicated private GitHub repository `1953056507/dsh-plugin-butler-backups`, branch `plugin-butler-backups`, optional proxy `http://127.0.0.1:7897`, and auto-push enabled; the connection test succeeded. `git-config.json` contained only the four non-secret fields `remote/branch/autoPush/proxy`. The UI showed the auto-push confirmation and local snapshots gained the **Synced to Git** badge; all seven local snapshots were present on the remote branch. A fresh real `dsh-purge-community@1.9.8` backup (6,260,090 bytes) auto-pushed successfully as commit `c792ede2f04f5765c69e7e30889575a9f4ec639d`; `git ls-remote` and the GitHub API returned that same remote branch SHA, `git-status.json` reported `lastError: null`, and GitHub's recursive tree listed the snapshot's `backup.json` and `package/` files.
+- Diagnosis on this machine's route to GitHub through a local HTTP proxy: per-invocation `http.version=HTTP/1.1` and a larger `http.postBuffer` made both large auto-pushes and manual push-all succeed. These options are never written to user or system Git configuration. Details are recorded in the local verification report outside the release repository.
 
 ### 1.2.0 plugin backups (DSH 0.4.0-rc.1, isolated environment)
 
@@ -161,7 +194,9 @@ Real-browser end-to-end checks against an isolated DSH 0.3.0-rc.4 Web profile ve
 - Requires the official plugin manager and `plugins.tab` slot shipped by DSH 0.3.0-rc.4+ in the 0.3 and 0.4 lines. 0.2.x lacks this slot contract; 0.5 and later are untested and excluded by `engines.dsh`.
 - Manages bundles of the current profile only; installation remains in the official Installed → Add plugin flow. Backups cover only third-party plugin packages in the current profile, not sessions, model credentials, profile/plugin configuration or runtime data.
 - Keeps local link source folders and respects DSH's compatibility and management-required protections.
-- Backups are local snapshots, not cloud sync. They are not automatically rotated; delete old snapshots in the UI to reclaim space. Restored plugins are independent copies installed from an archive under the profile and no longer track edits to the original local source. The 1.2.0 backup feature was tested on 0.4.0-rc.1 only; 0.3 support for it is not claimed.
+- Local snapshots are not automatically cleaned up; Git backup is explicit mirroring, not live bidirectional sync. Deleting a local backup does not delete the Git copy; deleting a remote backup does not delete the local copy; clearing Git configuration does not erase remote data. Disk and repository quotas remain yours to manage; no automatic rotation/compression.
+- Git backup requires `git` installed and working system credentials for the private repository. Plaintext HTTP/Git protocols and credentials embedded in URLs are unsupported. Authentication, network and timeout errors are shown with a localized message plus a redacted Git summary. The plugin never creates a remote repository; you must create it and keep it private.
+- Backups and Git backup were tested on DSH 0.4.0-rc.1 only; DSH 0.3 inherits the older list/enable/disable/remove features, and 0.2 is unsupported.
 
 ## License
 
